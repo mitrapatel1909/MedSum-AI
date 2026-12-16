@@ -499,6 +499,8 @@ function validateComparison(parsed, articles) {
 // src/digest.js
 var SITE = "https://medsumai.com";
 var API = "https://api.medsumai.com";
+var SUPABASE_URL = "https://tffhaebceqzykfjcolqt.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZmhhZWJjZXF6eWtmamNvbHF0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTk1NDcsImV4cCI6MjA5MTQ5NTU0N30.61IpQevLt7WpxpruVmoTR9a7ov2TSBXVxtCyOtMZuJM";
 var PUBMED = /^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d{1,9}\/?$/;
 var DEFAULT_TOPICS = [
   "vitamin D and depression",
@@ -581,20 +583,19 @@ Unsubscribe: ${unsubscribeUrl2}
   return { subject, html, text: text2 };
 }
 var unsubscribeUrl = (token) => `${API}/unsubscribe?token=${token}`;
-function supabaseHeaders(env) {
-  return { apikey: env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`, "Content-Type": "application/json" };
+function supabaseHeaders(key) {
+  return { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 }
 async function fetchRecipients(env, fetchImpl) {
-  const res = await fetchImpl(`${env.SUPABASE_URL}/rest/v1/rpc/digest_recipients`, { method: "POST", headers: supabaseHeaders(env), body: "{}" });
+  const res = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/digest_recipients`, { method: "POST", headers: supabaseHeaders(env.SUPABASE_SERVICE_KEY), body: "{}" });
   if (!res.ok) throw new Error(`recipients ${res.status}`);
   const rows = await res.json();
   return Array.isArray(rows) ? rows.filter((r) => r && typeof r.email === "string" && /^[0-9a-f-]{36}$/i.test(r.unsubscribe_token)) : [];
 }
-async function unsubscribeByToken(env, token, fetchImpl) {
+async function unsubscribeByToken(token, fetchImpl) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token || "")) return { ok: false, reason: "invalid" };
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return { ok: false, reason: "unavailable" };
-  const res = await fetchImpl(`${env.SUPABASE_URL}/rest/v1/rpc/unsubscribe_by_token`, { method: "POST", headers: supabaseHeaders(env), body: JSON.stringify({ p_token: token }) });
-  if (!res.ok) return { ok: false, reason: "unavailable" };
+  const res = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/unsubscribe_by_token`, { method: "POST", headers: supabaseHeaders(SUPABASE_ANON_KEY), body: JSON.stringify({ p_token: token }) }).catch(() => null);
+  if (!res?.ok) return { ok: false, reason: "unavailable" };
   return { ok: true, changed: await res.json() === true };
 }
 async function sendAll(env, messages, fetchImpl) {
@@ -615,7 +616,7 @@ async function runDigest(env, deps, now = /* @__PURE__ */ new Date()) {
   const live = env.DIGEST_DRY_RUN === "false";
   const { key } = isoWeek(now);
   const topic = pickTopic(topicList(env), now);
-  const missing = ["SUPABASE_URL", "SUPABASE_SERVICE_KEY", ...live ? ["RESEND_API_KEY", "DIGEST_FROM"] : []].filter((k) => !env[k]);
+  const missing = ["SUPABASE_SERVICE_KEY", ...live ? ["RESEND_API_KEY", "DIGEST_FROM"] : []].filter((k) => !env[k]);
   if (missing.length) return { skipped: "missing settings", missing };
   const r = await deps.summarize(topic);
   if (r.error || !r.markdown || !r.markdown.includes("## In plain English")) return { skipped: "no usable summary", topic };
@@ -649,7 +650,7 @@ async function handleUnsubscribe(request, env, deps) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token") || "";
   if (request.method === "POST") {
-    const r = await unsubscribeByToken(env, token, deps.fetchImpl);
+    const r = await unsubscribeByToken(token, deps.fetchImpl);
     if (r.reason === "invalid") return page("That link is not valid", "<p>Check that you copied the whole link from the email.</p>");
     if (!r.ok) return page("Please try again later", "<p>We could not process that right now.</p>");
     return page("You are unsubscribed", '<p>You will not get the weekly MedSumAI email anymore. <a href="https://medsumai.com">Back to MedSumAI</a></p>');
@@ -691,7 +692,7 @@ function limitsFor(env) {
     summarize: { minute: num(env.SUMMARIZE_PER_MINUTE, 3), hour: num(env.SUMMARIZE_PER_HOUR, 12), day: num(env.SUMMARIZE_PER_DAY_GLOBAL, 800) },
     chat: { minute: num(env.CHAT_PER_MINUTE, 8), hour: num(env.CHAT_PER_HOUR, 40), day: num(env.CHAT_PER_DAY_GLOBAL, 3e3) },
     cards: { minute: num(env.CARDS_PER_MINUTE, 3), hour: num(env.CARDS_PER_HOUR, 15), day: num(env.CARDS_PER_DAY_GLOBAL, 600) },
-    compare: { minute: num(env.COMPARE_PER_MINUTE, 2), hour: num(env.COMPARE_PER_HOUR, 8), day: num(env.COMPARE_PER_DAY_GLOBAL, 300) }
+    compare: { minute: num(env.COMPARE_PER_MINUTE, 4), hour: num(env.COMPARE_PER_HOUR, 8), day: num(env.COMPARE_PER_DAY_GLOBAL, 300) }
   };
 }
 function corsHeaders(request) {

@@ -485,6 +485,15 @@ test('compare: rate limit is enforced per visitor', async () => {
   assert.ok(second.headers.get('Retry-After'));
 });
 
+test('compare: two full comparisons fit in one minute, a fifth request does not', async () => {
+  const e = env();
+  const h = makeHandler({ fetchImpl: makeFetch({ openaiText: JSON.stringify(COMPARE_JSON) }) });
+  const search = () => h(post('/compare/search', { topic: 'vitamin D' }), e);
+  const compare = () => h(post('/compare', { pmids: ['11111111', '22222222'] }), e);
+  for (const call of [search, compare, search, compare]) assert.equal((await call()).status, 200);
+  assert.equal((await search()).status, 429);
+});
+
 test('long abstracts reach the model whole, including the conclusions at the end', async () => {
   const { buildSummaryMessages, buildCompareMessages } = await import('../src/prompt.js');
   const article = { pmid: '1', year: '2023', studyType: 'Clinical trial', journal: 'J', title: 'T', abstract: 'x'.repeat(2600) + ' THE-CONCLUSION' };

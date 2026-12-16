@@ -19,7 +19,7 @@ Based on 2 PubMed abstracts: 1 meta-analysis, 1 observational study. Abstracts o
 
 1. Something. [PubMed](https://pubmed.ncbi.nlm.nih.gov/11111111/)`;
 
-const baseEnv = (extra = {}) => ({ SUPABASE_URL: 'https://sb.test', SUPABASE_SERVICE_KEY: 'svc', OPENAI_API_KEY: 'sk', LIMITER: makeLimiterNs(), ...extra });
+const baseEnv = (extra = {}) => ({ SUPABASE_SERVICE_KEY: 'svc', OPENAI_API_KEY: 'sk', LIMITER: makeLimiterNs(), ...extra });
 
 function recorder({ recipients = [{ email: 'a@x.com', unsubscribe_token: TOKEN }], resendStatus = 200, unsubResult = true } = {}) {
   const calls = [];
@@ -107,7 +107,7 @@ test('live send needs its settings, skips bad summaries and empty lists, and bat
 
 test('unsubscribe: GET only shows a confirm button, POST unsubscribes, bad tokens never reach the database', async () => {
   const rec = recorder();
-  const env = baseEnv();
+  const env = {}; // works with no secrets set
   const get = await handleUnsubscribe(new Request(`https://api.test/unsubscribe?token=${TOKEN}`), env, { fetchImpl: rec.fetchImpl });
   assert.match(await get.text(), /Yes, unsubscribe me/);
   assert.equal(rec.calls.length, 0, 'a link scanner opening the link changes nothing');
@@ -115,12 +115,17 @@ test('unsubscribe: GET only shows a confirm button, POST unsubscribes, bad token
   assert.match(await post.text(), /You are unsubscribed/);
   assert.equal(rec.calls.length, 1);
   assert.deepEqual(JSON.parse(rec.calls[0].init.body), { p_token: TOKEN });
-  assert.equal(rec.calls[0].init.headers.apikey, 'svc');
+  const { role } = JSON.parse(Buffer.from(rec.calls[0].init.headers.apikey.split('.')[1], 'base64url'));
+  assert.equal(role, 'anon', 'only the public key may be in the code');
   for (const bad of ['', 'abc', "' or 1=1 --", TOKEN + 'x']) {
     const r = await handleUnsubscribe(new Request(`https://api.test/unsubscribe?token=${encodeURIComponent(bad)}`, { method: 'POST' }), env, { fetchImpl: rec.fetchImpl });
     assert.match(await r.text(), /not valid/);
   }
   assert.equal(rec.calls.length, 1);
+  for (const fetchImpl of [async () => { throw new TypeError('offline'); }, async () => new Response('', { status: 500 })]) {
+    const down = await handleUnsubscribe(new Request(`https://api.test/unsubscribe?token=${TOKEN}`, { method: 'POST' }), env, { fetchImpl });
+    assert.match(await down.text(), /try again later/);
+  }
   const xss = await handleUnsubscribe(new Request(`https://api.test/unsubscribe?token=${encodeURIComponent('"><script>alert(1)</script>')}`), env, { fetchImpl: rec.fetchImpl });
   assert.ok(!(await xss.text()).includes('<script>alert'));
 });
@@ -138,7 +143,7 @@ test('the Worker serves /unsubscribe to mail clients (no Origin) and one-click P
 test('admin preview: hidden without the token, never sends, and returns the email HTML', async () => {
   const rec = recorder();
   const f = makeFetch({ openaiText: '## In plain English\nTrials suggest it helps. [PMID 11111111]\n\n## Key findings\n- Risk fell. [PMID 11111111]' });
-  const fetchImpl = async (url, init) => (String(url).includes('sb.test') || String(url).includes('resend') ? rec.fetchImpl(url, init) : f(url, init));
+  const fetchImpl = async (url, init) => (String(url).includes('supabase.co') || String(url).includes('resend') ? rec.fetchImpl(url, init) : f(url, init));
   const h = makeHandler({ fetchImpl });
   const env = baseEnv({ DIGEST_ADMIN_TOKEN: 'secret-token-123', RESEND_API_KEY: 'k', DIGEST_FROM: 'a@b.c', DIGEST_DRY_RUN: 'false' });
   const req = (auth) => new Request('https://api.test/admin/digest-preview', { method: 'POST', headers: auth ? { Authorization: auth } : {} });

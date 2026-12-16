@@ -25,7 +25,7 @@ function limitsFor(env) {
     summarize: { minute: num(env.SUMMARIZE_PER_MINUTE, 3), hour: num(env.SUMMARIZE_PER_HOUR, 12), day: num(env.SUMMARIZE_PER_DAY_GLOBAL, 800) },
     chat: { minute: num(env.CHAT_PER_MINUTE, 8), hour: num(env.CHAT_PER_HOUR, 40), day: num(env.CHAT_PER_DAY_GLOBAL, 3000) },
     cards: { minute: num(env.CARDS_PER_MINUTE, 3), hour: num(env.CARDS_PER_HOUR, 15), day: num(env.CARDS_PER_DAY_GLOBAL, 600) },
-    compare: { minute: num(env.COMPARE_PER_MINUTE, 2), hour: num(env.COMPARE_PER_HOUR, 8), day: num(env.COMPARE_PER_DAY_GLOBAL, 300) },
+    compare: { minute: num(env.COMPARE_PER_MINUTE, 4), hour: num(env.COMPARE_PER_HOUR, 8), day: num(env.COMPARE_PER_DAY_GLOBAL, 300) },
   };
 }
 
