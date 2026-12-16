@@ -245,6 +245,7 @@ with sync_playwright() as p:
     m.screenshot(path=f'{OUT}/home-mobile.png')
     overflow = m.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
     check('10 no horizontal overflow on a 390px phone', not overflow)
+    m.click('.ex .unfold')
     numbers, chart, summary = m.evaluate("['.claims', '.fp-rows', '.ex-foot'].map(s => document.querySelector('.ex ' + s).getBoundingClientRect())")
     check('10 on a phone the example chart sits right under its numbers, before the summary text',
           0 <= chart['top'] - numbers['bottom'] <= 40 and summary['top'] >= chart['bottom'], f"{numbers['bottom']} {chart['top']} {summary['top']}")
@@ -360,7 +361,24 @@ with sync_playwright() as p:
     check('17 one search box, above the two other tasks', h.locator('#topicInput').count() == 1 and h.evaluate("!!(document.getElementById('understand').compareDocumentPosition(document.querySelector('.task-grid')) & Node.DOCUMENT_POSITION_FOLLOWING)"))
     check('17 two task cards (compare, explore) and no scrolling banners', h.locator('.task-card').count() == 2 and h.locator('.marquee, .scroll-text-section').count() == 0 and h.locator('.task-card[href="/compare"]').count() == 1 and h.locator('.task-card[href="/topics/"]').count() == 1)
     check('17 Compare is a prominent nav item', h.locator('nav.topnav a.nav-cta[href="/compare"]').count() == 1)
-    check('17 only a handful of featured topics are shown up front', h.locator('.examples > .pill').count() == 6)
+    check('17 only a handful of featured topics are shown up front', h.locator('.examples > .pill').count() == 3)
+    # A first visit meets the short version: the question box, then an answer with three numbers. The rest opens when asked for.
+    top = lambda sel: h.evaluate("s => document.querySelector(s).getBoundingClientRect().top - innerHeight", sel)
+    check('17 the first screen is the question box alone, green to the bottom edge', top('.cover-note') < 0 and abs(top('#demoPreview')) < 1, f"{top('.cover-note')} {top('#demoPreview')}")
+    check('17 the example starts with its numbers and their caution; the study and the Compare table are folded',
+          h.is_visible('.claims') and h.is_visible('.fp-note:last-child') and not any(h.is_visible(s) for s in ('.fp-rows', '.paper-title', '.ex-levels', '.duo')))
+    for opener, parts in (('.ex .unfold', ('.fp-rows', '.paper-title', '.ex-levels')), ('.band-go .unfold', ('.duo', '.duo-note'))):
+        h.click(opener)
+        check(f'17 {opener} opens its part, then leaves', all(h.is_visible(s) for s in parts) and not h.is_visible(opener) and h.evaluate("document.activeElement.getAttribute('role')") == 'group')
+    state['webhook_mode'] = 'fail'
+    h.evaluate("scrollTo(0, 0)")
+    h.fill('#topicInput', 'migraine')
+    h.click('#searchBtn')
+    h.wait_for_selector('#errorBox.visible', timeout=8000)
+    h.wait_for_timeout(600)
+    check('17 an error lands on the screen, not below the tall first screen', top('#errorBox') < -40, str(top('#errorBox')))
+    state['webhook_mode'] = 'ok'
+    h.reload()
     check('17 category browser starts closed', not h.is_visible('#topicsDropdown'))
     h.click('#browseTopicsBtn')
     check('17 category browser opens and reports aria-expanded', h.is_visible('#topicsDropdown') and h.get_attribute('#browseTopicsBtn', 'aria-expanded') == 'true')

@@ -426,7 +426,7 @@ def build_index(topics):
 def build_home(page, topics):
     """Refresh the topic list between the topics:start and topics:end comments in index.html."""
     by_slug = {t['slug']: t for t in topics}
-    items = ''.join(f'      <li><a href="/topics/{t["slug"]}.html"><span>{esc(t["title"])}</span>{ev_strip(t["markdown"])}</a></li>\n' for t in sorted((by_slug[s] for s in HOME_TOPICS), key=lambda x: x['title'].lower()))
+    items = ''.join(f'      <li><a href="/topics/{t["slug"]}.html">{esc(t["title"])}</a></li>\n' for t in sorted((by_slug[s] for s in HOME_TOPICS), key=lambda x: x['title'].lower()))
     page, n = re.subn(r'(<!-- topics:start[^>]*-->\n).*?( *<!-- topics:end -->)', lambda m: m.group(1) + items + m.group(2), page, flags=re.S)
     if n != 1:
         sys.exit('index.html: expected one topics:start / topics:end pair')

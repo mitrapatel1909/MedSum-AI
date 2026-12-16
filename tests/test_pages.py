@@ -468,7 +468,7 @@ with sync_playwright() as p:
         page = ctx.new_page()
         page.goto(BASE + '/index.html')
         bad = []
-        for label, sel in (('Summarize', '#searchBtn'), ('Sign up', '.user-btn.primary'), ('topic pill', '.pill')):
+        for label, sel in (('Summarize', '#searchBtn'), ('Log in', '.user-btn'), ('topic pill', '.pill')):
             page.locator(sel).first.hover()
             page.wait_for_timeout(450)        # let the background transition finish
             bad += [f'{label}: {x}' for x in contrast(page, sel)]

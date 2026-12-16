@@ -18,7 +18,6 @@
 /* Hallmark · reworded "the pipeline, step by step" to "From your question to a cited answer", "query → pubmed search" to "Your question goes to PubMed", "abstract retrieval" to "It reads the abstracts", "ai summarization (openai language model)" to "An AI model writes the summary", "rendering & citation linking" to "Every claim links to its paper", "evidence snapshot" to "How strong is the evidence?" · plain words for students */
 /* Hallmark · reworded "what medsumai is — and isn't" to "What it is, and what it isn’t", "designed for learning" to "Made for learning", "no full-text access" to "No full papers", "not a clinical tool" to "Not a clinical tool" · the same three points as a short list, no dash */
 /* Hallmark · reworded "children's privacy" to "Children’s privacy", "the daily feed is taking a break." to "The daily feed is taking a break", "research topics, explained." to "Research topics, explained" · curly quotes, no full stop after a heading */
-/* Hallmark · answered F25 · on a phone the study guides leave out their bullet lists; the paragraph above each one covers the same ground */
 
 /* MedSumAI shared design system. Linked from every page (before the page's own <style>).
    Two voices: --font-sans is MedSumAI speaking, --font-serif is the published research.
@@ -178,23 +177,21 @@ svg { display: block; flex: none; }
 .topnav a:active, .theme-toggle:active, .user-btn:active { transform: translateY(1px); }
 .topnav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
 .theme-toggle { width: 44px; padding: 0; }
-.topnav:has(.user-menu) { margin-right: 0; }
-.site-header:has(.user-name) .tagline { display: none; }   /* logged in, the account name and My summaries need the room */
 @media (max-width: 1120px) { .tagline, .user-name { display: none; } }
 @media (max-width: 900px) {
   /* Two lines: the name and the account buttons, then the links. The brand and the nav share one grid cell so the nav keeps its DOM order. */
   .site-header { display: grid; padding-block: var(--space-xs); }
   .brand { grid-area: 1 / 1; justify-self: start; align-self: start; z-index: 1; }
-  .topnav, .topnav:has(.user-menu) { grid-area: 1 / 1; flex-wrap: wrap; gap: 0 var(--space-2xs); margin-inline: calc(-1 * var(--space-xs)); }
+  .topnav { grid-area: 1 / 1; flex-wrap: wrap; gap: 0 var(--space-2xs); margin-inline: calc(-1 * var(--space-xs)); }
   .topnav::before { content: ''; order: 2; flex-basis: 100%; }
   .topnav a { order: 3; padding: 0 var(--space-xs); }
   .theme-toggle { order: 1; margin-left: auto; }
-  .topnav .user-menu { order: 1; margin-right: var(--space-xs); }
+  .topnav .user-menu { order: 1; margin-right: calc(-1 * var(--space-2xs)); }
 }
 @media (max-width: 411px) {
   /* The smallest phones: everything in the header eases down together, so it keeps its two lines. */
   .logo { font-size: clamp(1.375rem, 6.7vw, 1.625rem); }
-  .topnav, .topnav:has(.user-menu) { justify-content: space-between; column-gap: 0; margin-inline: calc(-1 * var(--space-2xs)); }
+  .topnav { justify-content: space-between; column-gap: 0; margin-inline: calc(-1 * var(--space-2xs)); }
   .topnav a { padding: 0 var(--space-2xs); font-size: clamp(0.875rem, 4.1vw, 1rem); }
   .user-btn { padding: 0 var(--space-xs); }
   .theme-toggle { width: 36px; }
