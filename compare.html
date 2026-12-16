@@ -164,6 +164,13 @@
     .src-chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.65rem; height: 1.65rem; padding: 0 0.35rem; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); border-radius: 999px; background: var(--card); color: var(--accent); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; line-height: 1; text-decoration: none; }
     a.src-chip:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
+    .proof { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.55; }
+    .proof summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+    .proof blockquote { margin: 0.4rem 0 0; padding: 0.35rem 0 0.35rem 0.7rem; border-left: 2px solid var(--border); color: var(--ink); }
+    .proof blockquote span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .proof .proof-none { color: var(--muted); font-style: italic; }
+    .why { margin-top: 0.35rem; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
+
     .gaps-intro { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
     .gap-list { display: flex; flex-direction: column; gap: 0.6rem; }
     .gap-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; line-height: 1.5; color: var(--ink); }
@@ -297,7 +304,7 @@
           <span class="chip">AI interpretation</span>
         </div>
         <div class="synthesis-text" id="synthesisSummary"></div>
-        <p class="src-note hidden" id="srcNote">Numbers match the papers listed above. The AI chooses which papers each point comes from, so check a point against the paper itself.</p>
+        <p class="src-note hidden" id="srcNote">Numbers match the papers listed above. The AI chooses which papers each point comes from, so check a point against the paper itself. Quoted sentences are copied from the PubMed abstracts, but whether they support the point is for you to judge.</p>
         <div class="agree-disagree" id="agreeDisagree"></div>
       </div>
 
@@ -487,6 +494,7 @@
               <span class="paper-meta" id="${id}-meta">
                 <span class="paper-year">${escHtml(p.year || '—')}</span>
                 ${p.studyType ? `<span class="chip${strongType(p.studyType) ? ' chip-accent' : ''}">${escHtml(p.studyType)}</span>` : ''}
+                ${p.subjects ? `<span class="chip">${escHtml(p.subjects)}</span>` : ''}
                 ${p.journal ? `<span class="paper-journal" title="${escHtml(p.journal)}">${escHtml(p.journal)}</span>` : ''}
               </span>
               ${p.snippet ? `<span class="paper-snippet" id="${id}-snippet">${escHtml(p.snippet)}</span>` : ''}
@@ -665,7 +673,7 @@
         th.innerHTML = `
           <div class="col-num">Paper ${i + 1}</div>
           <div class="col-title" title="${escHtml(p.title || '')}">${escHtml(p.title || 'Untitled paper')}</div>
-          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ' · ' : ''}${escHtml((p.journal || '').slice(0, 60))}</div>
+          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ' · ' : ''}${escHtml((p.journal || '').slice(0, 60))}${p.subjects ? ' · Studied: ' + escHtml(p.subjects) : ''}</div>
           ${href ? `<a href="${href}" target="_blank" rel="noopener" class="col-link">PubMed ↗</a>` : ''}`;
         hr.appendChild(th);
       });
@@ -718,7 +726,7 @@
         card.innerHTML = `
           <div class="col-num">Paper ${i + 1}</div>
           <h3>${escHtml(p.title || 'Untitled paper')}</h3>
-          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ' · ' : ''}${escHtml((p.journal || '').slice(0, 60))}</div>
+          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ' · ' : ''}${escHtml((p.journal || '').slice(0, 60))}${p.subjects ? ' · Studied: ' + escHtml(p.subjects) : ''}</div>
           ${href ? `<a href="${href}" target="_blank" rel="noopener" class="col-link">PubMed ↗</a>` : ''}
           <dl>${dl}</dl>`;
         wrap.appendChild(card);
@@ -772,6 +780,39 @@
       return row;
     }
 
+    // The abstract sentences behind a point. null when the answer carries no quotes at all (an older Worker).
+    function quotesFor(cmp, kind, i) {
+      const ev = cmp.synthesis && cmp.synthesis.evidence;
+      if (!ev || !Array.isArray(ev[kind])) return null;
+      const found = Array.isArray(ev[kind][i]) ? ev[kind][i] : [];
+      return citedNumbers(cmp, kind, i).map(n => {
+        const hit = found.find(q => q && String(q.pmid) === String(cmp.papers[n - 1].pmid));
+        return { n, sentence: hit ? String(hit.sentence || '') : '' };
+      });
+    }
+    function whyFor(cmp, i) {
+      const why = cmp.synthesis && cmp.synthesis.why;
+      return Array.isArray(why) && why[i] ? String(why[i]) : '';
+    }
+    function proofBlock(quotes) {
+      const box = document.createElement('details');
+      box.className = 'proof';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Check this against the abstracts';
+      box.appendChild(summary);
+      quotes.forEach(({ n, sentence }) => {
+        const quote = document.createElement('blockquote');
+        const who = document.createElement('span');
+        who.textContent = 'Paper ' + n;
+        const said = document.createElement('div');
+        if (sentence) said.textContent = '“' + sentence + '”';
+        else { said.className = 'proof-none'; said.textContent = 'No matching sentence was found. Read this paper before relying on the point.'; }
+        quote.append(who, said);
+        box.appendChild(quote);
+      });
+      return box;
+    }
+
     function renderSynthesis(cmp) {
       const syn = cmp.synthesis || {};
       $('synthesisSummary').textContent = syn.summary || 'No overall synthesis was returned for these papers.';
@@ -788,7 +829,7 @@
 
       const ad = $('agreeDisagree');
       ad.innerHTML = '';
-      const block = (cls, title, items, nums) => {
+      const block = (cls, kind, title, items, nums) => {
         const div = document.createElement('div');
         div.className = cls;
         const h = document.createElement('h3');
@@ -797,14 +838,23 @@
         items.forEach((t, i) => {
           const li = document.createElement('li');
           li.textContent = String(t);
+          const why = kind === 'disagreements' ? whyFor(cmp, i) : '';
+          if (why) {
+            const p = document.createElement('div');
+            p.className = 'why';
+            p.textContent = 'Why they may differ (AI suggestion): ' + why;
+            li.appendChild(p);
+          }
           if (anyNamed) li.appendChild(sourceRow(cmp, nums[i]));
+          const quotes = quotesFor(cmp, kind, i);
+          if (quotes && quotes.length) li.appendChild(proofBlock(quotes));
           ul.appendChild(li);
         });
         div.append(h, ul);
         ad.appendChild(div);
       };
-      if (agreements.length) block('agree-box', 'Where studies agree', agreements, aNums);
-      if (disagreements.length) block('disagree-box', 'Where studies differ', disagreements, dNums);
+      if (agreements.length) block('agree-box', 'agreements', 'Where studies agree', agreements, aNums);
+      if (disagreements.length) block('disagree-box', 'disagreements', 'Where studies differ', disagreements, dNums);
     }
 
     function renderGaps(gaps) {
@@ -857,7 +907,9 @@
       // A point that names its papers ends with them, using the same numbers as the list above.
       const point = (kind, items) => items.map((t, i) => {
         const nums = citedNumbers(c, kind, i);
-        return `- ${t}${nums.length ? ` (${nums.length > 1 ? 'papers' : 'paper'} ${nums.join(', ')})` : ''}`;
+        const why = kind === 'disagreements' ? whyFor(c, i) : '';
+        const quoted = (quotesFor(c, kind, i) || []).filter(q => q.sentence).map(q => `\n    Paper ${q.n}: “${q.sentence}”`).join('');
+        return `- ${t}${nums.length ? ` (${nums.length > 1 ? 'papers' : 'paper'} ${nums.join(', ')})` : ''}${why ? `\n    Why they may differ (AI suggestion): ${why}` : ''}${quoted}`;
       });
       if (list(s.agreements).length) lines.push('Where studies agree', ...point('agreements', list(s.agreements)), '');
       if (list(s.disagreements).length) lines.push('Where studies differ', ...point('disagreements', list(s.disagreements)), '');

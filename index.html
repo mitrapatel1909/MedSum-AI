@@ -482,15 +482,15 @@
   <section class="hero" aria-labelledby="heroTitle">
     <div class="eyebrow">Biomedical research for students</div>
     <h1 id="heroTitle">Understand the science <em>behind the headlines.</em></h1>
-    <p>Explore real PubMed studies, get plain-English explanations at your reading level, and see how the evidence fits together.</p>
+    <p>Get PubMed research explained at your reading level, compare studies side by side, and check what the AI says against the papers.</p>
     <div class="stats-bar">
       <div class="stat-item">
         <div class="stat-number">Free</div>
         <div class="stat-label">No signup to search</div>
       </div>
       <div class="stat-item">
-        <div class="stat-number">35M+</div>
-        <div class="stat-label">PubMed Articles</div>
+        <div class="stat-number">3</div>
+        <div class="stat-label">Reading levels</div>
       </div>
       <div class="stat-item" id="statSearchesItem" style="display:none">
         <div class="stat-number" id="statSearches">—</div>
@@ -503,8 +503,8 @@
     <h2 class="search-heading" id="searchHeading">Understand a research paper</h2>
     <label class="search-label" for="topicInput">Paste a PubMed link, PMID or DOI, or enter a topic.</label>
     <div class="input-row">
-      <input type="text" id="topicInput" placeholder="A topic (CRISPR cancer therapy) or paste a PubMed link, PMID or DOI" />
-      <button id="searchBtn" onclick="search()">Summarize →</button>
+      <input type="text" id="topicInput" placeholder="Topic, PubMed link, PMID or DOI" />
+      <button id="searchBtn" onclick="search()">Explain it →</button>
     </div>
     <div class="level-row">
       <label for="levelSelect">Explain it for</label>
@@ -731,6 +731,7 @@
     <div class="modal-hint" id="passwordHint" style="display:none">At least 6 characters</div>
     <div class="modal-forgot" id="forgotRow"><a onclick="switchTab('forgot')">Forgot password?</a></div>
     <button class="modal-btn" id="authSubmitBtn" onclick="handleAuth()">Log in</button>
+    <div class="modal-hint">How your data is used: <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
     <div class="modal-switch" id="modalSwitch">Don't have an account? <a onclick="switchTab('signup')">Sign up free</a></div>
   </div>
 </div>
@@ -1561,7 +1562,7 @@
   function hideLoading() {
     document.getElementById('loading').classList.remove('visible');
     document.getElementById('searchBtn').disabled = false;
-    document.getElementById('searchBtn').textContent = 'Summarize →';
+    document.getElementById('searchBtn').textContent = 'Explain it →';
   }
  
   // Build an Error from a failed API response, keeping the server's user-facing message if it sent one.

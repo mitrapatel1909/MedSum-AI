@@ -226,6 +226,7 @@ async function handleCompareSearch(request, env, deps) {
     year: a.year,
     journal: a.journal,
     studyType: a.studyType,
+    ...(a.subjects && { subjects: a.subjects }),
     url: a.url,
     snippet: a.abstract.slice(0, 180).replace(/\s+\S*$/, '') + '…',
   }));
@@ -264,7 +265,7 @@ async function handleCompare(request, env, deps) {
   try {
     // Each agreement and disagreement now carries the PMIDs it rests on, which makes a long answer longer: the
     // ceiling leaves room for it, since an answer cut off mid-JSON is a failed comparison.
-    rawJson = await callOpenAI(env, buildCompareMessages(articles), 3000, deps.fetchImpl);
+    rawJson = await callOpenAI(env, buildCompareMessages(articles), 4500, deps.fetchImpl);
   } catch {
     return json(request, 502, { error: 'The comparison engine is temporarily unavailable. Please try again in a few minutes.' });
   }

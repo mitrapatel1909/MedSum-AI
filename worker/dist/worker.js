@@ -24,6 +24,11 @@ function classifyStudy(pubTypes) {
   for (const [raw, label] of STUDY_TYPES) if (set.has(raw)) return label;
   return "Research article";
 }
+function subjectsOf(block) {
+  const tags = new Set([...block.matchAll(/<DescriptorName[^>]*>([^<]*)<\/DescriptorName>/g)].map((m) => m[1]));
+  if (tags.has("Humans")) return tags.has("Animals") ? "Humans and animals" : "Humans";
+  return tags.has("Animals") ? "Animals only" : "";
+}
 function parseArticles(xml) {
   const blocks = xml.match(/<PubmedArticle[\s>][\s\S]*?<\/PubmedArticle>/g) || [];
   const articles = [];
@@ -43,7 +48,9 @@ function parseArticles(xml) {
     const journal = stripTags((b.match(/<Title>([\s\S]*?)<\/Title>/) || [])[1] || "");
     const year = (b.match(/<PubDate>[\s\S]*?<Year>(\d{4})<\/Year>/) || [])[1] || (b.match(/<PubDate>[\s\S]*?<MedlineDate>[^<]*?(\d{4})/) || [])[1] || "";
     const pubTypes = [...b.matchAll(/<PublicationType[^>]*>([\s\S]*?)<\/PublicationType>/g)].map((x) => stripTags(x[1]));
+    const subjects = subjectsOf(b);
     articles.push({
+      ...subjects && { subjects },
       pmid,
       title,
       abstract: parts.join(" "),
@@ -286,6 +293,9 @@ Rules you must follow:
 - Never invent populations, methods, findings, or numbers that do not appear in the abstracts.
 - Be precise and concise; every cell is read in a comparison table.
 - Never give personal medical advice.
+- Do not turn an association from an observational study into cause and effect. Say "was linked to", not "caused".
+- For every agreement and disagreement, give in quotes one sentence, or part of a sentence, from each paper's abstract that supports it. Copy it word for word, at least five words, with no changes and nothing left out in the middle.
+- For every disagreement, give in why one sentence on a difference in design, population, dose or outcome measure stated in the abstracts that could explain it. Use an empty string if the abstracts suggest none.
 - For every agreement and disagreement, list in pmids the PMID of each paper that point rests on. Use only PMIDs that appear in <articles>, and keep PMIDs and citations out of the point text. An agreement rests on at least two papers.
 - Return ONLY valid JSON \u2014 no markdown fences, no commentary, no text before or after the JSON.
 
@@ -304,11 +314,11 @@ Output this exact JSON structure:
   "synthesis": {
     "summary": "<2\u20133 sentence narrative of what these papers collectively show>",
     "agreements": [
-      { "point": "<point where papers agree>", "pmids": ["<PMID of each paper that supports it>"] },
+      { "point": "<point where papers agree>", "pmids": ["<PMID of each paper that supports it>"], "quotes": [{ "pmid": "<PMID>", "quote": "<exact words from that abstract>" }] },
       ...
     ],
     "disagreements": [
-      { "point": "<point where papers disagree or find conflicting results>", "pmids": ["<PMID of each paper involved>"] },
+      { "point": "<point where papers disagree or find conflicting results>", "pmids": ["<PMID of each paper involved>"], "quotes": [{ "pmid": "<PMID>", "quote": "<exact words from that abstract>" }], "why": "<possible reason, or empty>" },
       ...
     ]
   },
@@ -380,10 +390,46 @@ function pmidsIn(v) {
   const s = Array.isArray(v) ? v.filter((x) => typeof x === "string" || typeof x === "number").join(" ") : typeof v === "string" || typeof v === "number" ? String(v) : "";
   return s.match(/(?<!\d)\d{1,9}(?!\d)/g) || [];
 }
+var MAX_SENTENCE = 900;
+var plain = (s) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―−]/g, "-").replace(/\s+/g, " ").trim();
+var sentencesOf = (abstract) => abstract.split(/(?<!\b(?:vs|al|approx|Fig|e\.g|i\.e)\.)(?<=[.!?])\s+(?=[A-Z0-9(])/);
+function findSentence(abstract, quote) {
+  if (typeof quote !== "string") return "";
+  const wanted = plain(quote).replace(/^["'.… ]+|["'.… ]+$/g, "");
+  if (wanted.split(" ").length < 5) return "";
+  const all = sentencesOf(String(abstract || ""));
+  for (const size of [1, 2]) {
+    for (let i = 0; i + size <= all.length; i++) {
+      const passage = all.slice(i, i + size).join(" ");
+      if (plain(passage).includes(wanted)) return text(passage, MAX_SENTENCE);
+    }
+  }
+  return "";
+}
+function evidenceFor(point, abstracts) {
+  const out = [];
+  for (const pmid of point.pmids) {
+    for (const q of point.quotes) {
+      if (!isObject(q) || pmidOf(q.pmid) !== pmid) continue;
+      const sentence = findSentence(abstracts.get(pmid), q.quote);
+      if (sentence) {
+        out.push({ pmid, sentence });
+        break;
+      }
+    }
+  }
+  return out;
+}
 function pointOf(item, order) {
-  if (!isObject(item)) return { text: text(item, MAX_ITEM), pmids: [] };
+  if (!isObject(item)) return { text: text(item, MAX_ITEM), pmids: [], quotes: [], quoted: false, why: "" };
   const named = /* @__PURE__ */ new Set([...pmidsIn(item.pmids), ...pmidsIn(item.pmid)]);
-  return { text: text(item.point ?? item.text ?? item.claim, MAX_ITEM), pmids: order.filter((p) => named.has(p)) };
+  return {
+    text: text(item.point ?? item.text ?? item.claim, MAX_ITEM),
+    pmids: order.filter((p) => named.has(p)),
+    quotes: Array.isArray(item.quotes) ? item.quotes : [],
+    quoted: Array.isArray(item.quotes),
+    why: text(item.why, MAX_ITEM)
+  };
 }
 function pointsOf(v, order) {
   const out = [];
@@ -395,7 +441,7 @@ function pointsOf(v, order) {
   }
   return out;
 }
-function synthesisOf(v, order) {
+function synthesisOf(v, order, abstracts) {
   if (typeof v === "string" && v.trim()) v = { summary: v };
   if (!isObject(v)) return null;
   const agreements = pointsOf(v.agreements, order);
@@ -405,12 +451,16 @@ function synthesisOf(v, order) {
   if (all.some((p) => p.pmids.length)) {
     synthesis.cited_pmids = { agreements: agreements.map((p) => p.pmids), disagreements: disagreements.map((p) => p.pmids) };
   }
+  if (all.some((p) => p.quoted)) {
+    synthesis.evidence = { agreements: agreements.map((p) => evidenceFor(p, abstracts)), disagreements: disagreements.map((p) => evidenceFor(p, abstracts)) };
+  }
+  if (disagreements.some((p) => p.why)) synthesis.why = disagreements.map((p) => p.why);
   return { synthesis, points: { total: all.length, unnamed: all.filter((p) => !p.pmids.length).length } };
 }
 function validateComparison(parsed, articles) {
   const reject = (reason) => ({ ok: false, reason });
   if (!isObject(parsed) || !Array.isArray(parsed.papers) || !Array.isArray(parsed.research_gaps)) return reject("format");
-  const synthesis = synthesisOf(parsed.synthesis, articles.map((a) => a.pmid));
+  const synthesis = synthesisOf(parsed.synthesis, articles.map((a) => a.pmid), new Map(articles.map((a) => [a.pmid, a.abstract])));
   if (!synthesis) return reject("format");
   const selected = new Set(articles.map((a) => a.pmid));
   const extracted = /* @__PURE__ */ new Map();
@@ -429,6 +479,7 @@ function validateComparison(parsed, articles) {
     for (const f of COMPARE_FIELDS) row[f] = text(p[f], MAX_FIELD);
     if (!row.population && !row.methods && !row.main_finding && !row.limitations) return reject("empty_paper");
     if (!row.study_type) row.study_type = a.studyType;
+    if (a.subjects) row.subjects = a.subjects;
     papers.push(row);
   }
   return { ok: true, comparison: { papers, synthesis: synthesis.synthesis, research_gaps: list(parsed.research_gaps) }, points: synthesis.points };
@@ -472,13 +523,13 @@ var esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 function inline(text2) {
   let out = "";
   let pos = 0;
-  const plain = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const plain2 = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   for (const m of text2.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
-    out += plain(text2.slice(pos, m.index));
+    out += plain2(text2.slice(pos, m.index));
     out += PUBMED.test(m[2]) ? `<a href="${esc(m[2])}" style="color:#2d6a4f">${esc(m[1])}</a>` : esc(m[1]);
     pos = m.index + m[0].length;
   }
-  return out + plain(text2.slice(pos));
+  return out + plain2(text2.slice(pos));
 }
 function section(md, name) {
   const m = md.match(new RegExp("^##\\s+" + name + "\\s*\\n([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))", "m"));
@@ -486,7 +537,7 @@ function section(md, name) {
 }
 var stripMd = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\[PMID[^\]]*\]/g, "").replace(/[*_`]/g, "").replace(/\s+([.,;:])/g, "$1").replace(/\s+/g, " ").trim();
 function renderDigest({ topic, markdown: markdown2, unsubscribeUrl: unsubscribeUrl2, week }) {
-  const plain = section(markdown2, "In plain English");
+  const plain2 = section(markdown2, "In plain English");
   const findings = section(markdown2, "Key findings").split("\n").filter((l) => /^\s*[-*]\s+/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, "")).slice(0, 3);
   const evidence = section(markdown2, "Sources").split("\n")[0] || "";
   const prefill = `${SITE}/?topic=${encodeURIComponent(topic)}`;
@@ -496,7 +547,7 @@ function renderDigest({ topic, markdown: markdown2, unsubscribeUrl: unsubscribeU
 <div style="max-width:600px;margin:0 auto;padding:24px 20px">
 <p style="font:600 13px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2d6a4f;margin:0 0 6px">MedSumAI weekly &middot; ${esc(week)}</p>
 <h1 style="font-size:28px;line-height:1.2;margin:0 0 16px;font-weight:400">${esc(topic)}: what the research says</h1>
-<p style="font-size:17px;line-height:1.6;margin:0 0 18px">${inline(plain)}</p>
+<p style="font-size:17px;line-height:1.6;margin:0 0 18px">${inline(plain2)}</p>
 ${bullets ? `<h2 style="font-size:19px;margin:22px 0 8px;font-weight:400">Key findings</h2><ul style="font-size:16px;line-height:1.55;padding-left:20px;margin:0 0 18px">${bullets}</ul>` : ""}
 <p style="font:13px/1.5 Arial,sans-serif;color:#6b6b63;margin:0 0 22px">${esc(stripMd(evidence))}</p>
 <p style="margin:0 0 28px"><a href="${esc(prefill)}" style="display:inline-block;background:#2d6a4f;color:#fff;text-decoration:none;font:500 15px Arial,sans-serif;padding:12px 22px;border-radius:10px">Summarize this at your level &rarr;</a></p>
@@ -505,7 +556,7 @@ ${bullets ? `<h2 style="font-size:19px;margin:22px 0 8px;font-weight:400">Key fi
 </div></body></html>`;
   const text2 = `${topic}: what the research says
 
-${stripMd(plain)}
+${stripMd(plain2)}
 
 ${findings.map((f) => "- " + stripMd(f)).join("\n")}
 
@@ -807,6 +858,7 @@ async function handleCompareSearch(request, env, deps) {
     year: a.year,
     journal: a.journal,
     studyType: a.studyType,
+    ...a.subjects && { subjects: a.subjects },
     url: a.url,
     snippet: a.abstract.slice(0, 180).replace(/\s+\S*$/, "") + "\u2026"
   }));
@@ -834,7 +886,7 @@ async function handleCompare(request, env, deps) {
   if (withdrawn) return json(request, 400, { error: `PubMed marks PMID ${withdrawn.pmid} as retracted. Please choose a different paper.` });
   let rawJson;
   try {
-    rawJson = await callOpenAI(env, buildCompareMessages(articles), 3e3, deps.fetchImpl);
+    rawJson = await callOpenAI(env, buildCompareMessages(articles), 4500, deps.fetchImpl);
   } catch {
     return json(request, 502, { error: "The comparison engine is temporarily unavailable. Please try again in a few minutes." });
   }

@@ -529,3 +529,27 @@ test('searches skip records with no real title', async () => {
     : Response.json({ esearchresult: { idlist: ['1', '2', '3'] } });
   assert.deepEqual((await searchPubMed('asthma', { fetchImpl })).map((a) => a.pmid), ['2']);
 });
+
+test('compare quotes: only real abstract sentences are shown, in full', async () => {
+  const { findSentence, validateComparison } = await import('../src/compare.js');
+  const abstract = 'Drug A did not reduce deaths compared with placebo. Pain scores fell in both groups vs. 12 at baseline.';
+  assert.equal(findSentence(abstract, 'reduce deaths compared with placebo'), 'Drug A did not reduce deaths compared with placebo.');
+  assert.equal(findSentence(abstract, 'Drug A reduced deaths compared with placebo'), '');
+  assert.equal(findSentence(abstract, 'did not reduce'), '');
+  assert.match(findSentence(abstract, 'both groups vs. 12 at baseline'), /^Pain scores fell/);
+
+  const articles = [
+    { pmid: '1', title: 'A', abstract, studyType: 'Clinical trial', subjects: 'Humans' },
+    { pmid: '2', title: 'B', abstract: 'Mice given drug A lived longer than untreated mice did.', studyType: 'Research article' },
+  ];
+  const out = validateComparison({
+    papers: [{ pmid: '1', methods: 'm' }, { pmid: '2', methods: 'm' }],
+    synthesis: { summary: 's', agreements: [], disagreements: [{ point: 'Survival differs', pmids: ['1', '2'], why: 'People versus mice.', quotes: [{ pmid: '1', quote: 'did not reduce deaths compared with placebo' }, { pmid: '2', quote: 'drug A cured every single mouse' }] }] },
+    research_gaps: ['g'],
+  }, articles);
+  assert.equal(out.ok, true);
+  assert.deepEqual(out.comparison.synthesis.evidence.disagreements, [[{ pmid: '1', sentence: 'Drug A did not reduce deaths compared with placebo.' }]]);
+  assert.deepEqual(out.comparison.synthesis.why, ['People versus mice.']);
+  assert.equal(out.comparison.papers[0].subjects, 'Humans');
+  assert.equal('subjects' in out.comparison.papers[1], false);
+});

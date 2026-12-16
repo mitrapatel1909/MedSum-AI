@@ -151,6 +151,9 @@ Rules you must follow:
 - Never invent populations, methods, findings, or numbers that do not appear in the abstracts.
 - Be precise and concise; every cell is read in a comparison table.
 - Never give personal medical advice.
+- Do not turn an association from an observational study into cause and effect. Say "was linked to", not "caused".
+- For every agreement and disagreement, give in quotes one sentence, or part of a sentence, from each paper's abstract that supports it. Copy it word for word, at least five words, with no changes and nothing left out in the middle.
+- For every disagreement, give in why one sentence on a difference in design, population, dose or outcome measure stated in the abstracts that could explain it. Use an empty string if the abstracts suggest none.
 - For every agreement and disagreement, list in pmids the PMID of each paper that point rests on. Use only PMIDs that appear in <articles>, and keep PMIDs and citations out of the point text. An agreement rests on at least two papers.
 - Return ONLY valid JSON — no markdown fences, no commentary, no text before or after the JSON.
 
@@ -169,11 +172,11 @@ Output this exact JSON structure:
   "synthesis": {
     "summary": "<2–3 sentence narrative of what these papers collectively show>",
     "agreements": [
-      { "point": "<point where papers agree>", "pmids": ["<PMID of each paper that supports it>"] },
+      { "point": "<point where papers agree>", "pmids": ["<PMID of each paper that supports it>"], "quotes": [{ "pmid": "<PMID>", "quote": "<exact words from that abstract>" }] },
       ...
     ],
     "disagreements": [
-      { "point": "<point where papers disagree or find conflicting results>", "pmids": ["<PMID of each paper involved>"] },
+      { "point": "<point where papers disagree or find conflicting results>", "pmids": ["<PMID of each paper involved>"], "quotes": [{ "pmid": "<PMID>", "quote": "<exact words from that abstract>" }], "why": "<possible reason, or empty>" },
       ...
     ]
   },

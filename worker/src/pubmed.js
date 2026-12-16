@@ -40,6 +40,13 @@ export function classifyStudy(pubTypes) {
   return 'Research article';
 }
 
+// Who was studied, from PubMed's own subject tags. Very new papers have none yet, and then nothing is claimed.
+export function subjectsOf(block) {
+  const tags = new Set([...block.matchAll(/<DescriptorName[^>]*>([^<]*)<\/DescriptorName>/g)].map((m) => m[1]));
+  if (tags.has('Humans')) return tags.has('Animals') ? 'Humans and animals' : 'Humans';
+  return tags.has('Animals') ? 'Animals only' : '';
+}
+
 export function parseArticles(xml) {
   const blocks = xml.match(/<PubmedArticle[\s>][\s\S]*?<\/PubmedArticle>/g) || [];
   const articles = [];
@@ -62,7 +69,9 @@ export function parseArticles(xml) {
       (b.match(/<PubDate>[\s\S]*?<MedlineDate>[^<]*?(\d{4})/) || [])[1] ||
       '';
     const pubTypes = [...b.matchAll(/<PublicationType[^>]*>([\s\S]*?)<\/PublicationType>/g)].map((x) => stripTags(x[1]));
+    const subjects = subjectsOf(b);
     articles.push({
+      ...(subjects && { subjects }),
       pmid,
       title,
       abstract: parts.join(' '),
