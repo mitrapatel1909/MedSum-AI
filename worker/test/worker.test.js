@@ -500,4 +500,5 @@ test('off-topic trials and reviews are not moved to the top', async () => {
   assert.equal(onTopic(about('Riociguat in patients with sickle cell disease'), 'CRISPR sickle cell disease'), false);
   assert.equal(onTopic(about('Luspatercept in thalassemia'), 'CRISPR sickle cell disease'), false);
   assert.equal(onTopic(about('Vaccination outcomes'), 'vaccines'), true);
+  assert.equal(onTopic(about('Preventing strokes in sickle cell disease', 'Pain crises were recorded.'), 'CRISPR sickle cell disease'), false);
 });

@@ -104,8 +104,9 @@ const FILLER = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'about', 'h
 export function onTopic(article, topic) {
   const words = cleanTerm(topic).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !FILLER.has(w));
   const text = `${article.title} ${article.abstract}`.toLowerCase();
-  // A shortened word also matches its other endings (vaccine, vaccines, vaccination).
-  return words.every((w) => text.includes(w.length > 5 ? w.slice(0, w.length - 2) : w));
+  // Long words lose two letters so other endings match (vaccines, vaccination).
+  // Short ones only lose a plural "s": cutting "crispr" to "cris" would match "crises".
+  return words.every((w) => text.includes(w.length > 7 ? w.slice(0, -2) : w.replace(/s$/, '')));
 }
 
 async function esearch(term, retmax, common, fetchImpl) {

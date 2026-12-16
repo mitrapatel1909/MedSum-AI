@@ -75,7 +75,7 @@ var FILLER = /* @__PURE__ */ new Set(["the", "and", "for", "with", "from", "into
 function onTopic(article, topic) {
   const words = cleanTerm(topic).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !FILLER.has(w));
   const text2 = `${article.title} ${article.abstract}`.toLowerCase();
-  return words.every((w) => text2.includes(w.length > 5 ? w.slice(0, w.length - 2) : w));
+  return words.every((w) => text2.includes(w.length > 7 ? w.slice(0, -2) : w.replace(/s$/, "")));
 }
 async function esearch(term, retmax, common, fetchImpl) {
   const url = `${EUTILS}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${retmax}&term=${encodeURIComponent(term)}&${common}`;
