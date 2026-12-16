@@ -42,7 +42,7 @@ export function buildSummaryMessages(topic, articles, level) {
     .map(
       (a) =>
         `<article pmid="${a.pmid}" year="${a.year}" type="${a.studyType}" journal="${a.journal.replace(/"/g, "'")}">\n` +
-        `Title: ${a.title}\n${a.abstract.slice(0, 1800)}\n</article>`
+        `Title: ${a.title}\n${a.abstract.slice(0, 5000)}\n</article>`
     )
     .join('\n');
   return [
@@ -190,7 +190,7 @@ export function buildCompareMessages(articles) {
     .map(
       (a) =>
         `<article pmid="${a.pmid}" year="${a.year}" type="${a.studyType}" journal="${a.journal.replace(/"/g, "'")}">\n` +
-        `Title: ${a.title}\n${a.abstract.slice(0, 2000)}\n</article>`
+        `Title: ${a.title}\n${a.abstract.slice(0, 5000)}\n</article>`
     )
     .join('\n');
   return [

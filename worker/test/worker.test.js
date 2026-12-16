@@ -484,3 +484,20 @@ test('compare: rate limit is enforced per visitor', async () => {
   assert.match(second.headers.get('content-type'), /json/);
   assert.ok(second.headers.get('Retry-After'));
 });
+
+test('long abstracts reach the model whole, including the conclusions at the end', async () => {
+  const { buildSummaryMessages, buildCompareMessages } = await import('../src/prompt.js');
+  const article = { pmid: '1', year: '2023', studyType: 'Clinical trial', journal: 'J', title: 'T', abstract: 'x'.repeat(2600) + ' THE-CONCLUSION' };
+  for (const messages of [buildSummaryMessages('topic', [article]), buildCompareMessages([article, { ...article, pmid: '2' }])]) {
+    assert.ok(messages.at(-1).content.includes('THE-CONCLUSION'));
+  }
+});
+
+test('off-topic trials and reviews are not moved to the top', async () => {
+  const { onTopic } = await import('../src/pubmed.js');
+  const about = (title, abstract = '') => ({ title, abstract });
+  assert.equal(onTopic(about('CRISPR editing in sickle cell anemia'), 'CRISPR sickle cell disease'), true);
+  assert.equal(onTopic(about('Riociguat in patients with sickle cell disease'), 'CRISPR sickle cell disease'), false);
+  assert.equal(onTopic(about('Luspatercept in thalassemia'), 'CRISPR sickle cell disease'), false);
+  assert.equal(onTopic(about('Vaccination outcomes'), 'vaccines'), true);
+});

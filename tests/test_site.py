@@ -359,6 +359,9 @@ with sync_playwright() as p:
     state['webhook_mode'] = 'dashboard'
     h.fill('#topicInput', 'dash'); h.click('#searchBtn'); h.wait_for_selector('#resultBox.visible')
     check('18 sections become cards (big picture, findings, evidence, limits, sources)', h.locator('#resultContent .rs-card').count() == 5, str(h.locator('#resultContent .rs-card').count()))
+    h.evaluate("showChatAnswer(document.getElementById('chatMessages').appendChild(document.createElement('div')), 'Yes. [PMID 11111111, PMID 22222222] [PMID 99999999]')")
+    chat = h.locator('#chatMessages a.rs-cite')
+    check('18 chat citations link to the listed sources and unknown ones stay as text', chat.count() == 2 and chat.nth(1).inner_text() == '2' and '99999999' in h.inner_text('#chatMessages'))
     check('18 study mix chips come from the sources', 'meta-analysis' in h.inner_text('#resultContent .rs-meta') and 'randomized controlled trial' in h.inner_text('#resultContent .rs-meta'))
     first = h.locator('.src-card').first.text_content()
     check('18 one evidence card per source with journal and study design', h.locator('.src-card').count() == 3 and 'Journal A, 2023' in first and 'Meta-analysis' in first, first)

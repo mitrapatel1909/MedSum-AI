@@ -71,6 +71,12 @@ var STRONG_FILTER = "(meta-analysis[pt] OR systematic review[pt] OR randomized c
 function cleanTerm(topic) {
   return topic.replace(/[\[\]()]/g, " ").replace(/\s+/g, " ").trim();
 }
+var FILLER = /* @__PURE__ */ new Set(["the", "and", "for", "with", "from", "into", "about", "how", "does", "what", "are", "can", "effect", "effects", "disease", "disorder", "treatment", "therapy", "research", "study", "studies", "new", "use"]);
+function onTopic(article, topic) {
+  const words = cleanTerm(topic).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !FILLER.has(w));
+  const text2 = `${article.title} ${article.abstract}`.toLowerCase();
+  return words.every((w) => text2.includes(w.length > 5 ? w.slice(0, w.length - 2) : w));
+}
 async function esearch(term, retmax, common, fetchImpl) {
   const url = `${EUTILS}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${retmax}&term=${encodeURIComponent(term)}&${common}`;
   const res = await getWithRetry(url, fetchImpl);
@@ -83,7 +89,7 @@ async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, 
   if (!term) return [];
   const since = now.getUTCFullYear() - 10;
   const [strong, general] = await Promise.allSettled([
-    esearch(`(${term}) AND ${STRONG_FILTER} AND ("${since}"[dp] : "3000"[dp])`, strongCount, common, fetchImpl),
+    esearch(`(${term}) AND ${STRONG_FILTER} AND ("${since}"[dp] : "3000"[dp])`, strongCount * 3, common, fetchImpl),
     esearch(term, 10, common, fetchImpl)
   ]);
   if (general.status === "rejected") throw general.reason;
@@ -93,9 +99,10 @@ async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, 
   const fetchUrl = `${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(",")}&${common}`;
   const fres = await getWithRetry(fetchUrl, fetchImpl);
   const articles = parseArticles(await fres.text());
-  const rank = (a) => ids.indexOf(a.pmid) + (strongIds.includes(a.pmid) ? 0 : 1e3);
-  articles.sort((a, b) => rank(a) - rank(b));
-  return articles.slice(0, maxArticles);
+  const byPmid = new Map(articles.map((a) => [a.pmid, a]));
+  const top = strongIds.map((id) => byPmid.get(id)).filter((a) => a && onTopic(a, term)).slice(0, strongCount);
+  const rest = general.value.map((id) => byPmid.get(id)).filter((a) => a && !top.includes(a));
+  return [...top, ...rest].slice(0, maxArticles);
 }
 function parseInput(text2) {
   const t = String(text2 || "").trim();
@@ -171,7 +178,7 @@ function buildSummaryMessages(topic, articles, level) {
   const body = articles.map(
     (a) => `<article pmid="${a.pmid}" year="${a.year}" type="${a.studyType}" journal="${a.journal.replace(/"/g, "'")}">
 Title: ${a.title}
-${a.abstract.slice(0, 1800)}
+${a.abstract.slice(0, 5e3)}
 </article>`
   ).join("\n");
   return [
@@ -313,7 +320,7 @@ function buildCompareMessages(articles) {
   const body = articles.map(
     (a) => `<article pmid="${a.pmid}" year="${a.year}" type="${a.studyType}" journal="${a.journal.replace(/"/g, "'")}">
 Title: ${a.title}
-${a.abstract.slice(0, 2e3)}
+${a.abstract.slice(0, 5e3)}
 </article>`
   ).join("\n");
   return [
