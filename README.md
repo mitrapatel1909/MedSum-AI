@@ -29,7 +29,7 @@ Compare also reads abstracts only. Which papers appear in its table is checked a
 |---|---|
 | Static site (`index.html`, `compare.html`, `methodology.html`, `privacy.html`, `news.html`, `topics/`) | The whole frontend: plain HTML, CSS and JavaScript, no build step |
 | Shared design (`site.css`, `site.js`) | One stylesheet and one script linked from every page: colour tokens for light and dark mode, header, footer, buttons, cards, and the theme toggle (one `theme` setting remembered across pages). Change a colour or the header once and it changes everywhere. Text on a green button uses `--on-accent`, never plain white, so it stays readable in dark mode |
-| Topic pages (`content/topics/*.json`, `tools/build_topics.py`) | `python3 tools/build_topics.py` writes `topics/*.html`, `topics/index.html` and `sitemap.xml`. Edit the JSON or the generator, then re-run it; do not edit the generated pages by hand |
+| Topic pages (`content/topics/*.json`, `tools/build_topics.py`) | `python3 tools/build_topics.py` writes `topics/*.html`, `topics/index.html`, `sitemap.xml` and the topic list on the home page (between the `topics:start` and `topics:end` comments). Edit the JSON or the generator, then re-run it; do not edit the generated parts by hand |
 | GitHub Pages + Cloudflare | Hosting and the `medsumai.com` domain |
 | Cloudflare Worker (`worker/`, served at `api.medsumai.com`) | The backend: PubMed search, abstract parsing, the OpenAI call, per-visitor rate limits and a daily spending cap |
 | Supabase | Accounts (Auth), saved summaries, the public summary counter, mailing list |
@@ -74,7 +74,7 @@ Once a week the Worker can write a cited summary on a rotating topic (the same p
 1. Create a free [Resend](https://resend.com) account, verify the sending domain (add the DNS records it shows), and make an API key.
 2. In Cloudflare (Worker `medsumai-api`, Settings, Variables and Secrets) add secrets `SUPABASE_SERVICE_KEY` (Supabase, Settings, API, `service_role`; never put it in the repo or the browser), `RESEND_API_KEY` and `DIGEST_ADMIN_TOKEN` (any long random string), and variables `SUPABASE_URL`, `DIGEST_FROM` (for example `MedSumAI <digest@yourdomain>`), `DIGEST_ENABLED=true`. Leave `DIGEST_DRY_RUN` unset: anything other than exactly `false` is a preview that sends nothing.
 3. Preview: `curl -X POST https://api.medsumai.com/admin/digest-preview -H "Authorization: Bearer <DIGEST_ADMIN_TOKEN>"` returns this week's topic, the recipient count and the email HTML. This route can never send.
-4. Send a test to yourself first, then set `DIGEST_DRY_RUN=false` and add a Cron Trigger (for example `0 16 * * 2`, Tuesdays 16:00 UTC). A once-per-week guard in the Durable Object stops double sends.
+4. Send a test to yourself first, then set `DIGEST_DRY_RUN=false` and add a Cron Trigger (for example `0 16 * * 2`, Tuesdays 16:00 UTC). A once-per-week guard in the Durable Object stops double sends. Then update the two lines in `privacy.html` that say the weekly email hasn't started.
 
 Each email has an unsubscribe link (a confirm page, so link scanners cannot unsubscribe anyone) and the one-click `List-Unsubscribe` header. Migration `20261120000001` adds the per-subscriber token; the two functions it creates are callable only with the service key. Change the topic rotation with `DIGEST_TOPICS` (topics separated by `|`).
 

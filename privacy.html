@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="theme-color" content="#2d6a4f"/>
+  <meta name="theme-color" content="#1f5540"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="icon" href="/favicon.ico" sizes="32x32"/>
-  <title>Privacy Policy — MedSumAI</title>
-  <meta name="description" content="MedSumAI's privacy policy — how we handle your data when you use our AI biomedical research summarizer and study guide tools."/>
+  <title>Privacy Policy: MedSumAI</title>
+  <meta name="description" content="MedSumAI's privacy policy: how we handle your data when you use our AI biomedical research summarizer and study guide tools."/>
   <link rel="canonical" href="https://medsumai.com/privacy.html"/>
   <meta property="og:type" content="website"/>
-  <meta property="og:title" content="Privacy Policy — MedSumAI"/>
-  <meta property="og:description" content="MedSumAI's privacy policy — how we handle your data when you use our AI biomedical research summarizer and study guide tools."/>
+  <meta property="og:title" content="Privacy Policy: MedSumAI"/>
+  <meta property="og:description" content="MedSumAI's privacy policy: how we handle your data when you use our AI biomedical research summarizer and study guide tools."/>
   <meta property="og:url" content="https://medsumai.com/privacy.html"/>
   <meta property="og:site_name" content="MedSumAI"/>
   <script type="application/ld+json">
@@ -20,7 +20,7 @@
     "@type": "WebPage",
     "name": "Privacy Policy",
     "url": "https://medsumai.com/privacy.html",
-    "dateModified": "2026-11-01",
+    "dateModified": "2026-12-15",
     "isPartOf": {
       "@type": "WebSite",
       "name": "MedSumAI",
@@ -28,142 +28,152 @@
     }
   }
   </script>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=STIX+Two+Text:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/site.css"/>
   <script src="/site.js"></script>
   <style>
-    .policy-updated { font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); }
-
-    .policy-intro { font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
-
-    .policy-content h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.35rem; margin: 2.25rem 0 0.85rem; color: var(--ink); }
-    .policy-content h2:first-child { margin-top: 0; }
-    .policy-content p { font-size: 0.92rem; line-height: 1.75; color: var(--ink); margin-bottom: 1rem; }
-    .policy-content ul { padding-left: 1.4rem; margin-bottom: 1rem; }
-    .policy-content li { font-size: 0.92rem; line-height: 1.75; color: var(--ink); margin-bottom: 0.6rem; }
-    .policy-content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-light); }
-    .policy-content a:hover { border-color: var(--accent); }
-
-    .policy-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.85rem; }
-    .policy-table th, .policy-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .policy-table th { color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.06em; }
-    .policy-table td { color: var(--ink); line-height: 1.5; }
-
-    .policy-note { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); padding: 1rem 1.25rem; font-size: 0.87rem; color: var(--muted); line-height: 1.65; margin: 1.5rem 0; }
-
-    /* Phones: stack each row (label, then what we collect) instead of hiding the second column behind a sideways scroll */
+    /* Hallmark · waive 77 · the cover above the policy · it holds the title and the date the policy was last updated */
+    /* Hallmark · waive 78 · a policy is a long read · its section heads are labels for finding an answer in the text */
+    .policy { padding-top: var(--space-2xl); }
+    .policy-intro { max-width: 38em; margin-bottom: var(--space-2xl); font-size: var(--text-lg); line-height: 1.55; }
+    .clause { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); gap: var(--space-md) var(--space-2xl); padding: var(--space-xl) 0; border-top: 1px solid var(--border); }
+    .clause h2 { font-size: var(--text-xl); line-height: 1.25; }
+    .clause ul { padding-left: 1.2em; }
+    .clause li + li { margin-top: var(--space-sm); }
+    .clause li::marker { color: var(--accent); }
+    .policy-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .policy-table th, .policy-table td { padding: var(--space-sm) var(--space-lg) var(--space-sm) 0; border-top: 1px solid var(--border); vertical-align: top; }
+    .policy-table th { padding-top: 0; border-top: 0; color: var(--muted); font-weight: 400; }
+    .policy-table td:first-child { width: 32%; font-weight: 600; }
+    @media (max-width: 900px) { .clause { grid-template-columns: minmax(0, 1fr); } }
+    /* Phones: each row stacks (what you do, then what we collect) instead of scrolling sideways */
     @media (max-width: 640px) {
       .policy-table, .policy-table tbody, .policy-table tr, .policy-table td { display: block; width: 100%; }
-      .policy-table tr:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      .policy-table tr { padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
-      .policy-table td { border: 0; padding: 0; }
-      .policy-table td:first-child { font-weight: 600; margin-bottom: 0.3rem; }
+      .policy-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .policy-table tr { padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+      .policy-table td { padding: 0; border: 0; }
+      .policy-table td:first-child { width: 100%; margin-bottom: var(--space-2xs); }
     }
   </style>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "835baa76f907492a9ff87f734a9e47fe"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="logo">Med<span>Sum</span>AI</span>
+      <span class="tagline">Biomedical research summarizer</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a class="nav-cta" href="/compare">Compare</a>
+      <a href="/methodology.html">How it works</a>
+      <a href="/#shop">Study guides</a>
+      <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
+    </nav>
+  </header>
 
-<a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header">
-  <a class="brand" href="/" aria-label="MedSumAI home">
-    <span class="logo">Med<span>Sum</span>AI</span>
-    <span class="tagline">Biomedical Research Summarizer</span>
-  </a>
-  <nav class="topnav" aria-label="Main">
-    <a href="/topics/">Topics</a>
-    <a class="nav-cta" href="/compare">Compare</a>
-    <a href="/methodology.html">How it works</a>
-    <a href="/#shop">Study Guides</a>
-    <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
-  </nav>
-</header>
-
-<main class="page-wrap narrow" id="main">
-  <div class="page-header">
-    <span class="page-label">Legal</span>
-    <h1>Privacy Policy</h1>
-    <div class="policy-updated">Last updated: November 2026</div>
-  </div>
-
-  <p class="policy-intro">
-    MedSumAI is an independent, student-built research tool — not a large company with a dedicated legal or privacy team. This page explains, in plain language, what information MedSumAI collects, why, and how it's handled. If anything here is unclear, you're welcome to reach out through the contact link at the bottom of this page.
-  </p>
-
-  <div class="policy-content">
-    <h2>What information we collect</h2>
-    <p>MedSumAI collects different information depending on how you use the site:</p>
-    <table class="policy-table">
-      <tr><th>If you...</th><th>We collect</th></tr>
-      <tr><td>Search a topic</td><td>The topic you typed, so a summary can be generated. This is stored anonymously as part of an aggregate usage count — it is not linked to your identity unless you're logged in and choose to save it.</td></tr>
-      <tr><td>Create an account</td><td>Your email address and password. Passwords are never stored in plain text — they're handled by our authentication provider using industry-standard hashing.</td></tr>
-      <tr><td>Save a summary</td><td>The topic and summary text, linked to your account, so you can revisit it later from "My Summaries."</td></tr>
-      <tr><td>Subscribe to the weekly email</td><td>The email address you provide, either in the mailing-list form or, optionally, when you download a study guide. Each subscriber also gets a random unsubscribe code, which is used only to process the unsubscribe link in each email.</td></tr>
-      <tr><td>Use the search counter or sign-up forms</td><td>A scrambled (hashed) version of your IP address, used only to limit how often one visitor can use these features. It is not stored with your searches or your account, and older entries are deleted automatically after about two days.</td></tr>
-      <tr><td>Visit the site</td><td>Aggregate, anonymous analytics — page views and visit counts. No cookies and no individual tracking are used for this (see "Analytics" below).</td></tr>
-    </table>
-
-    <h2>How summaries are generated</h2>
-    <p>
-      When you search a topic, it's sent to <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank">PubMed</a>, the U.S. National Library of Medicine's public database, to find relevant articles. The article abstracts and your search topic are then sent to OpenAI's API to generate a plain-language summary. Your topic and the retrieved article text are processed by OpenAI for this purpose, in line with <a href="https://openai.com/policies/privacy-policy" target="_blank">OpenAI's own privacy policy</a>. If you paste a PubMed link, PMID or DOI, that identifier is sent to PubMed instead of a topic. When you ask a follow-up question or make flashcards, the summary text on your screen and your question are sent to OpenAI the same way.
-    </p>
-
-    <h2>Third-party services we use</h2>
-    <p>MedSumAI is built on top of a few external services, each handling a specific piece of the site:</p>
-    <ul>
-      <li><strong>Supabase</strong> — stores account information, saved summaries, and usage data, and handles login/authentication.</li>
-      <li><strong>OpenAI</strong> — generates the AI summaries and follow-up chat responses.</li>
-      <li><strong>PubMed / NCBI</strong> — the public database MedSumAI searches for articles. No personal data is sent here, only search terms.</li>
-      <li><strong>Cloudflare Workers</strong> — runs the backend that connects PubMed and OpenAI to the website. To prevent abuse it counts requests per visitor using a salted hash of your IP address (never the address itself); those counters delete themselves within about an hour.</li>
-      <li><strong>Resend</strong> — delivers the weekly email to people on the mailing list. It receives the recipient's email address and the message, and nothing else.</li>
-      <li><strong>GitHub Pages</strong> — hosts this website itself.</li>
-      <li><strong>Cloudflare Web Analytics</strong> — provides anonymous, cookieless visit statistics. It does not use tracking cookies or collect personally identifiable information.</li>
-    </ul>
-    <p>Each of these providers has its own privacy practices governing the data that passes through them.</p>
-
-    <h2>Cookies and local storage</h2>
-    <p>
-      MedSumAI does not use tracking cookies. It does use your browser's local storage (not a cookie) to remember two things on your own device: your light/dark theme preference, and your login session if you're signed in. This information stays on your device and is used only to make the site work smoothly for you.
-    </p>
-
-    <h2>Data retention and deletion</h2>
-    <p>
-      Saved summaries and account information are kept until you delete them or ask us to. You can delete individual saved summaries yourself from the "My Summaries" page at any time. To delete your account and all associated data entirely, contact us using the link below and we'll remove it.
-    </p>
-
-    <div class="policy-note">
-      MedSumAI is built and maintained by a single student developer. Data deletion requests are handled manually and as promptly as possible, but please allow a few days for a response.
+  <main id="main">
+    <div class="cover">
+      <div class="cover-head">
+        <h1>Privacy policy</h1>
+        <p class="cover-lede">Last updated: December 2026</p>
+      </div>
     </div>
+    <div class="band policy">
+      <p class="policy-intro">MedSumAI is an independent, student-built research tool, not a large company with a dedicated legal or privacy team. This page explains, in plain language, what information MedSumAI collects, why, and how it’s handled. If anything here is unclear, you’re welcome to reach out through the contact link at the bottom of this page.</p>
+      <section class="clause">
+        <h2>What information we collect</h2>
+        <div class="prose">
+        <p>MedSumAI collects different information depending on how you use the site:</p>
+        <table class="policy-table" role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">If you…</th><th role="columnheader" scope="col">We collect</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row"><td role="cell">Search a topic</td><td role="cell">The topic you typed, so a summary can be generated. This is stored anonymously as part of an aggregate usage count. It is not linked to your identity unless you’re logged in and choose to save it.</td></tr>
+            <tr role="row"><td role="cell">Create an account</td><td role="cell">Your email address and password. Passwords are never stored in plain text. They’re handled by our authentication provider using industry-standard hashing.</td></tr>
+            <tr role="row"><td role="cell">Save a summary</td><td role="cell">The topic and summary text, linked to your account, so you can revisit it later from “My Summaries.”</td></tr>
+            <tr role="row"><td role="cell">Rate a summary</td><td role="cell">Your answer to “Was this summary helpful?”, the topic and the time. It is not linked to your identity.</td></tr>
+            <tr role="row"><td role="cell">Subscribe to the weekly email</td><td role="cell">The email address you provide, either in the mailing-list form or, optionally, when you download a study guide. Each subscriber also gets a random unsubscribe code, which is used only to process the unsubscribe link in each email. The weekly email hasn’t started yet.</td></tr>
+            <tr role="row"><td role="cell">Use the search counter or sign-up forms</td><td role="cell">A scrambled (hashed) version of your IP address, used only to limit how often one visitor can use these features. It is not stored with your searches or your account, and older entries are deleted automatically after about two days.</td></tr>
+            <tr role="row"><td role="cell">Visit the site</td><td role="cell">Aggregate, anonymous analytics: page views and visit counts. No cookies and no individual tracking are used for this (see “Cloudflare Web Analytics” below).</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>How summaries are generated</h2>
+        <div class="prose">
+        <p>When you search a topic, it’s sent to <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>, the U.S. National Library of Medicine’s public database, to find relevant articles. The article abstracts and your search topic are then sent to OpenAI’s API to generate a plain-language summary. Your topic and the retrieved article text are processed by OpenAI for this purpose, in line with <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener">OpenAI’s own privacy policy</a>. If you paste a PubMed link, PMID or DOI, that identifier is sent to PubMed instead of a topic. When you ask a follow-up question or make flashcards, the summary text on your screen and your question are sent to OpenAI the same way.</p>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Third-party services we use</h2>
+        <div class="prose">
+        <p>MedSumAI is built on top of a few external services, each handling a specific piece of the site:</p>
+        <ul>
+        <li><strong>Supabase:</strong> stores account information, saved summaries, and usage data, and handles login/authentication.</li>
+        <li><strong>OpenAI:</strong> generates the AI summaries and follow-up chat responses.</li>
+        <li><strong>PubMed / NCBI:</strong> the public database MedSumAI searches for articles. No personal data is sent here, only search terms.</li>
+        <li><strong>Cloudflare Workers:</strong> runs the backend that connects PubMed and OpenAI to the website. To prevent abuse it counts requests per visitor using a salted hash of your IP address (never the address itself); those counters delete themselves within about an hour.</li>
+        <li><strong>Resend:</strong> will deliver the weekly email, once it starts, to people on the mailing list. It will receive the recipient’s email address and the message, and nothing else.</li>
+        <li><strong>GitHub Pages:</strong> hosts this website itself.</li>
+        <li><strong>Google Fonts:</strong> supplies the site’s fonts. Your browser loads them directly from Google, so Google receives your IP address and basic browser details.</li>
+        <li><strong>jsDelivr:</strong> supplies two small open-source scripts the home page uses to display summaries. It receives your IP address and basic browser details when your browser loads them.</li>
+        <li><strong>Google Drive:</strong> stores the study guides. A guide opens on Google’s own page, where Google’s privacy policy applies.</li>
+        <li><strong>Cloudflare Web Analytics:</strong> provides anonymous, cookieless visit statistics. It does not use tracking cookies or collect personally identifiable information.</li>
+        </ul>
+        <p>Each of these providers has its own privacy practices governing the data that passes through them.</p>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Cookies and local storage</h2>
+        <div class="prose">
+        <p>MedSumAI does not use tracking cookies. It does use your browser’s own storage (not a cookie) to remember a few things on your device: your light/dark theme preference, the reading level you chose, your login session if you’re signed in and, until you close the tab, where you found us if the link you followed says so (for example, Instagram). This information stays on your device and is used only to make the site work smoothly for you. Your reading level is also sent with each search, so the summary can match it.</p>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Data retention and deletion</h2>
+        <div class="prose">
+        <p>Saved summaries and account information are kept until you delete them or ask us to. You can delete individual saved summaries yourself from the “My Summaries” page at any time. To delete your account and all associated data entirely, contact us using the link below and we’ll remove it.</p>
+        <div class="notice">
+        MedSumAI is built and maintained by a single student developer. Data deletion requests are handled manually and as promptly as possible, but please allow a few days for a response.
+        </div>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Children’s privacy</h2>
+        <div class="prose">
+        <p>MedSumAI is intended to be useful for students, including those in high school. The site does not knowingly collect more information from a child than is necessary to create a basic account (an email address). If you are under 13, please get a parent or guardian’s permission before creating an account. If we learn that a child has provided personal information beyond what’s described here, we will delete it.</p>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Security</h2>
+        <div class="prose">
+        <p>We rely on established, reputable providers (Supabase, OpenAI, Cloudflare, GitHub) that follow industry-standard security practices. That said, no method of transmission or storage is ever completely secure, and we can’t guarantee absolute security of your information.</p>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Changes to this policy</h2>
+        <div class="prose">
+        <p>This policy may be updated as MedSumAI changes. The “last updated” date at the top of this page will reflect the most recent revision. Significant changes will be noted here.</p>
+        </div>
+      </section>
+      <section class="clause">
+        <h2>Contact</h2>
+        <div class="prose">
+        <p>MedSumAI is an open-source student project. Questions, feedback, or data deletion requests can be sent via the project’s <a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank" rel="noopener">GitHub repository</a>.</p>
+        </div>
+      </section>
+    </div>
+  </main>
 
-    <h2>Children's privacy</h2>
-    <p>
-      MedSumAI is intended to be useful for students, including those in high school. The site does not knowingly collect more information from a child than is necessary to create a basic account (an email address). If you are under 13, please get a parent or guardian's permission before creating an account. If we learn that a child has provided personal information beyond what's described here, we will delete it.
-    </p>
-
-    <h2>Security</h2>
-    <p>
-      We rely on established, reputable providers (Supabase, OpenAI, Cloudflare, GitHub) that follow industry-standard security practices. That said, no method of transmission or storage is ever completely secure, and we can't guarantee absolute security of your information.
-    </p>
-
-    <h2>Changes to this policy</h2>
-    <p>
-      This policy may be updated as MedSumAI changes. The "last updated" date at the top of this page will reflect the most recent revision. Significant changes will be noted here.
-    </p>
-
-    <h2>Contact</h2>
-    <p>
-      MedSumAI is an open-source student project. Questions, feedback, or data deletion requests can be sent via the project's <a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank">GitHub repository</a>.
-    </p>
-  </div>
-</main>
-
-<footer class="site-footer">
-  <div class="footer-links">
-    <a href="/">Home</a><a href="/topics/">Topics</a><a href="/compare">Compare</a><a href="/methodology.html">How it works</a><a href="/privacy.html">Privacy</a><a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank" rel="noopener">GitHub</a>
-  </div>
-  <p>Powered by <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> &amp; OpenAI. For education only. Not medical advice.</p>
-</footer>
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="/">Home</a><a href="/topics/">Topics</a><a href="/compare">Compare</a><a href="/methodology.html">How it works</a><a href="/privacy.html">Privacy</a><a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p>Powered by <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> &amp; OpenAI. For education only. Not medical advice.</p>
+  </footer>
 </body>
 </html>

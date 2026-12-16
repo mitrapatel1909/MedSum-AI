@@ -16,7 +16,8 @@ threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
 CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
 calls = []          # (kind, payload)
-state = {'webhook_mode': 'ok', 'webhook_delay': 0}
+ACCOUNT = {'id': 'u1', 'email': 'ada@example.com'}
+state = {'webhook_mode': 'ok', 'webhook_delay': 0, 'password_reply': (200, ACCOUNT)}
 results = []
 
 
@@ -38,6 +39,13 @@ def route(r):
         calls.append(('rpc:' + fn, json.loads(body)))
         payload = {'get_search_count': '51', 'record_search': '52', 'subscribe': ''}.get(fn, 'null')
         return r.fulfill(status=200 if payload else 204, headers={**CORS, 'content-type': 'application/json'}, body=payload)
+    if '/auth/v1/user' in url:
+        calls.append(('account:' + req.method, {'token': req.headers.get('authorization'), 'body': json.loads(req.post_data or 'null')}))
+        status, reply = state['password_reply'] if req.method == 'PUT' else (200, ACCOUNT)
+        return r.fulfill(status=status, headers={**CORS, 'content-type': 'application/json'}, body=json.dumps(reply))
+    if '/auth/v1/recover' in url:
+        calls.append(('new-link', json.loads(req.post_data or '{}').get('email')))
+        return r.fulfill(status=200, headers={**CORS, 'content-type': 'application/json'}, body='{}')
     if 'api.medsumai.com/summarize' in url:
         calls.append(('webhook:search', json.loads(req.post_data or '{}')))
         if state['webhook_delay']:
@@ -64,6 +72,8 @@ def route(r):
                   '2. Title <img src=x onerror=alert(1)> two *Journal B, 2021* · Randomized controlled trial · [PubMed](https://pubmed.ncbi.nlm.nih.gov/22222222/)\n'
                   '3. Hostile link *Journal C, 2020* · Review · [PubMed](javascript:alert(1))')
             return r.fulfill(status=200, headers={**CORS, 'content-type': 'text/plain'}, body=md)
+        if state['webhook_mode'] == 'paper':
+            return r.fulfill(status=200, headers={**CORS, 'content-type': 'text/plain'}, body='## In plain English\n\nOne paper.\n\n## Sources\n1. Peanut trial. *NEJM, 2015* · Randomized controlled trial · [PubMed](https://pubmed.ncbi.nlm.nih.gov/25705822/)')
         if state['webhook_mode'] == 'empty':
             return r.fulfill(status=200, headers={**CORS, 'content-type': 'text/plain'}, body='## No studies found\nI could not find PubMed abstracts for **zzz**. Try a more specific medical term.')
         if state['webhook_mode'] == 'long':
@@ -235,6 +245,9 @@ with sync_playwright() as p:
     m.screenshot(path=f'{OUT}/home-mobile.png')
     overflow = m.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
     check('10 no horizontal overflow on a 390px phone', not overflow)
+    numbers, chart, summary = m.evaluate("['.claims', '.fp-rows', '.ex-foot'].map(s => document.querySelector('.ex ' + s).getBoundingClientRect())")
+    check('10 on a phone the example chart sits right under its numbers, before the summary text',
+          0 <= chart['top'] - numbers['bottom'] <= 40 and summary['top'] >= chart['bottom'], f"{numbers['bottom']} {chart['top']} {summary['top']}")
 
     check('11 no JS errors during the whole session', not [e for e in errors], '; '.join(errors)[:300])
 
@@ -275,7 +288,7 @@ with sync_playwright() as p:
     q = ctx.new_page()
     q.goto(f'http://127.0.0.1:{PORT}/privacy.html')
     body = q.inner_text('body')
-    check('14 privacy page discloses hashed-IP rate limiting', 'hashed' in body and 'Last updated: November 2026' in body)
+    check('14 privacy page discloses hashed-IP rate limiting', 'hashed' in body and 'Last updated: December 2026' in body)
     check('14 privacy canonical is medsumai.com', q.get_attribute('link[rel=canonical]', 'href') == 'https://medsumai.com/privacy.html')
     # 15. flashcards + Anki export
     state['webhook_mode'] = 'ok'
@@ -371,6 +384,16 @@ with sync_playwright() as p:
     check('18 PubMed links open in a new tab without opener access', h.locator('#resultContent a.src-link[href^="https://pubmed.ncbi.nlm.nih.gov/"]').count() == 2 and h.evaluate("[...document.querySelectorAll('#resultContent a[href]')].every(a => a.target === '_blank' && /noopener/.test(a.rel))"))
     check('18 source titles are plain text and unsafe links are never rendered as links', h.locator('#resultContent img').count() == 0 and h.locator('#resultContent a[href^="javascript"]').count() == 0 and h.locator('.src-card').nth(2).locator('a').count() == 0)
     check('18 the Copy button still copies the visible text', 'key findings' in h.evaluate("document.getElementById('resultContent').innerText").lower())
+    state['webhook_mode'] = 'paper'
+    def heading(typed):
+        h.evaluate("document.getElementById('resultTopic').textContent = ''")
+        h.fill('#topicInput', typed); h.click('#searchBtn')
+        h.wait_for_function("document.getElementById('resultTopic').textContent")
+        return h.locator('#resultTopic').text_content()
+    pasted = ['https://pubmed.ncbi.nlm.nih.gov/25705822/', '25705822', 'PMID: 25705822', '10.1056/NEJMoa1414850', 'https://doi.org/10.1056/NEJMoa1414850']
+    check('18 a pasted link, PMID or DOI is headed by the paper’s own title', [heading(t) for t in pasted] == ['Peanut trial'] * 5)
+    check('18 a typed topic keeps its own heading, even when only one study is found', heading('5-HT2A receptors') == '5-HT2A receptors')
+    check('18 headings capitalise ordinary words but leave names like mRNA and eGFR as typed', [heading(t) for t in ['caffeine and sleep', 'mRNA vaccines', 'eGFR', 'p53 and cancer']] == ['Caffeine and sleep', 'mRNA vaccines', 'eGFR', 'p53 and cancer'])
     # 19. empty state and error hints
     state['webhook_mode'] = 'empty'
     h.fill('#topicInput', 'zzz'); h.click('#searchBtn'); h.wait_for_function("document.querySelector('#resultContent .rs-empty')")
@@ -380,6 +403,78 @@ with sync_playwright() as p:
     h.click('#searchBtn'); h.wait_for_selector('#errorBox.visible')
     check('19 errors say what to do next and link to curated topics', h.locator('#errorBox .err-hint a[href="/topics/"]').count() == 1)
     state['webhook_mode'] = 'ok'
+    # 20. password reset: the link in the reset email opens a form for the new password
+    reset_ctx = browser.new_context(viewport={'width': 1280, 'height': 900})   # its own storage, because the link logs the person in
+    reset_ctx.route('**/*', route)
+    w = reset_ctx.new_page()
+    w.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    puts = lambda: [sent for kind, sent in calls if kind == 'account:PUT']
+    shown = lambda: [s for s in ('#modalTabs', '#modalBack', '#authEmail', '#authPassword', '#authPasswordConfirm', '#passwordHint', '#forgotRow', '#modalSwitch button') if w.is_visible(s)]
+    RESET_LINK = 'access_token=link-token&refresh_token=link-refresh&expires_in=3600&type=recovery'
+    DEAD_LINK = 'error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb='   # expired or already used
+
+    def open_link(answer):
+        w.goto('about:blank')   # changing only the part after the # would not load the page again
+        w.goto(f'http://127.0.0.1:{PORT}/index.html#{answer}')
+        w.wait_for_selector('#authModal.visible')
+        w.wait_for_timeout(300)
+
+    def type_passwords(password, again):
+        w.fill('#authPassword', password)
+        w.fill('#authPasswordConfirm', again)
+
+    calls.clear()
+    open_link(RESET_LINK)
+    check('20 a reset link opens the new-password form, with only the two password boxes', w.inner_text('#modalTitle') == 'Choose a new password' and shown() == ['#authPassword', '#authPasswordConfirm', '#passwordHint'], str(shown()))
+    check('20 the cursor starts in the first box, and browsers are told it is a new password', w.evaluate("document.activeElement.id") == 'authPassword' and w.get_attribute('#authPassword', 'autocomplete') == 'new-password')
+    check('20 the login token is removed from the address bar', 'access_token' not in w.url, w.url)
+    w.evaluate("document.getElementById('authModal').click()")
+    check('20 a click outside does not throw the one-time form away', w.is_visible('#authModal'))
+    type_passwords('new-secret', 'new-secrte')
+    w.press('#authPasswordConfirm', 'Enter')
+    check('20 passwords that do not match are refused', w.inner_text('#modalError') == 'Passwords don’t match.' and not puts(), w.inner_text('#modalError'))
+    type_passwords('short', 'short')
+    w.press('#authPasswordConfirm', 'Enter')
+    check('20 fewer than 6 characters is refused', 'at least 6 characters' in w.inner_text('#modalError') and not puts(), w.inner_text('#modalError'))
+    for reply, message in (
+        ((422, {'code': 422, 'error_code': 'same_password', 'msg': 'New password should be different from the old password.'}), 'New password should be different from the old password.'),
+        ((503, {'message': 'Service unavailable'}), 'Service unavailable'),
+    ):
+        state['password_reply'] = reply
+        type_passwords('new-secret', 'new-secret')
+        w.press('#authPasswordConfirm', 'Enter')
+        w.wait_for_selector('#modalError.visible')
+        check(f'20 a server error ({reply[0]}) is shown, and the form is ready for another try', w.inner_text('#modalError') == message and w.locator('#modalError.success').count() == 0 and w.inner_text('#authSubmitBtn') == 'Save new password' and w.evaluate("document.activeElement.id") == 'authPassword', w.inner_text('#modalError'))
+    calls.clear()
+    state['password_reply'] = (200, ACCOUNT)
+    type_passwords('new-secret', 'new-secret')
+    w.evaluate("() => { const b = document.getElementById('authSubmitBtn'); b.click(); b.click(); }")   # a double-click
+    w.wait_for_selector('#modalError.success')
+    check('20 success is confirmed, and only a Done button is left', w.inner_text('#modalTitle') == 'Password changed' and 'new password is saved' in w.inner_text('#modalError') and not w.is_visible('#authPassword') and not w.is_visible('#authPasswordConfirm') and w.evaluate("document.activeElement.textContent") == 'Done', w.inner_text('#modalError'))
+    w.keyboard.press('Enter')
+    w.wait_for_timeout(200)
+    check('20 Done closes the dialog and the person stays logged in', not w.is_visible('#authModal') and w.inner_text('.user-name') == 'ada')
+    check('20 success sends exactly one PUT: the new password, with the token from the link', puts() == [{'token': 'Bearer link-token', 'body': {'password': 'new-secret'}}], str(puts()))
+    open_link(DEAD_LINK)
+    check('20 a link that expired or was already used says so, on the form that sends a new one', w.inner_text('#modalTitle') == 'Reset your password' and 'no longer works' in w.inner_text('#modalError') and shown() == ['#modalBack', '#authEmail'], w.inner_text('#modalError'))
+    check('20 the cursor is in the email box, which carries the message for screen readers', w.evaluate("document.activeElement.id") == 'authEmail' and w.get_attribute('#authEmail', 'aria-describedby') == 'modalError')
+    check('20 the error is gone from the address bar, and an earlier login is kept', 'error' not in w.url and w.inner_text('.user-name') == 'ada', w.url)
+    w.fill('#authEmail', 'ada@example.com')
+    w.press('#authEmail', 'Enter')
+    w.wait_for_selector('#modalError.success')
+    check('20 that form asks for one new link', [sent for kind, sent in calls if kind == 'new-link'] == ['ada@example.com'])
+    state['password_reply'] = (403, {'code': 403, 'error_code': 'bad_jwt', 'msg': 'invalid JWT: unable to parse or verify signature, token has invalid claims: token is expired'})
+    open_link(RESET_LINK)
+    type_passwords('new-secret', 'new-secret')
+    w.press('#authPasswordConfirm', 'Enter')
+    w.wait_for_selector('#modalError.visible')
+    check('20 a link that runs out while the form is open leads to the same form', w.inner_text('#modalError') == 'This reset link is no longer valid. Please ask for a new one.' and w.inner_text('#modalTitle') == 'Reset your password' and shown() == ['#modalBack', '#authEmail'] and w.evaluate("document.activeElement.id") == 'authEmail', w.inner_text('#modalError'))
+    w.keyboard.press('Escape')
+    w.click('.user-btn:has-text("Log out")')
+    w.click('.user-btn:has-text("Log in")')
+    w.wait_for_selector('#authModal.visible')
+    check('20 the log-in form is back to normal afterwards', shown() == ['#modalTabs', '#authEmail', '#authPassword', '#forgotRow', '#modalSwitch button'] and w.get_attribute('#authPassword', 'autocomplete') == 'current-password' and w.inner_text('#authSubmitBtn') == 'Log in', str(shown()))
+    check('20 no JS errors during the password reset', not errors, '; '.join(errors)[:300])
     browser.close()
 
 httpd.shutdown()

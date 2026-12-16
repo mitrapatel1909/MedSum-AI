@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="theme-color" content="#2d6a4f"/>
+  <meta name="theme-color" content="#1f5540"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="icon" href="/favicon.ico" sizes="32x32"/>
-  <title>MedSumAI — Plain-English Medical Research for Students</title>
+  <title>MedSumAI: Plain-English Medical Research for Students</title>
   <meta name="google-site-verification" content="0BtgqbhdfVsy6cblx-28My4q8eTLT5Krnx2RwVRqVQM" />
   <meta name="description" content="Free for pre-med and AP Bio students: cited plain-English summaries of PubMed research, an evidence check, side-by-side paper comparison and Anki flashcards."/>
   <link rel="canonical" href="https://medsumai.com/"/>
   <meta property="og:type" content="website"/>
-  <meta property="og:title" content="MedSumAI — Biomedical Research Summarizer"/>
-  <meta property="og:description" content="Paste a paper or type a topic. Get a cited plain-English summary at your level, an evidence check, and flashcards. Compare 2–5 papers side by side. Free for pre-med and AP Bio students."/>
+  <meta property="og:title" content="MedSumAI: Biomedical Research Summarizer"/>
+  <meta property="og:description" content="Paste a paper or type a topic. Get a cited plain-English summary at your level, an evidence check, and flashcards. Compare 2 to 5 papers side by side. Free for pre-med and AP Bio students."/>
   <meta property="og:url" content="https://medsumai.com/"/>
   <meta property="og:site_name" content="MedSumAI"/>
   <meta property="og:image" content="https://medsumai.com/og-image.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content="MedSumAI: medical research, explained simply"/>
+  <meta property="og:image:alt" content="MedSumAI: find out what the research actually says"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="MedSumAI — Biomedical Research Summarizer"/>
-  <meta name="twitter:description" content="Paste a paper or type a topic. Get a cited plain-English summary at your level, an evidence check, and flashcards. Compare 2–5 papers side by side. Free for pre-med and AP Bio students."/>
+  <meta name="twitter:title" content="MedSumAI: Biomedical Research Summarizer"/>
+  <meta name="twitter:description" content="Paste a paper or type a topic. Get a cited plain-English summary at your level, an evidence check, and flashcards. Compare 2 to 5 papers side by side. Free for pre-med and AP Bio students."/>
   <meta name="twitter:image" content="https://medsumai.com/og-image.png"/>
   <script type="application/ld+json">
   {
@@ -42,520 +42,377 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=STIX+Two+Text:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
   <link rel="stylesheet" href="/site.css"/>
   <script src="/site.js"></script>
   <style>
- 
- 
-    main { flex: 1; max-width: 820px; margin: 0 auto; padding: 3rem 2rem 4rem; width: 100%; position: relative; z-index: 5; }
- 
-    .hero { text-align: center; margin-bottom: 2.25rem; }
-    .eyebrow { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 0.3rem 0.9rem; border-radius: 999px; margin-bottom: 1.1rem; }
-    .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2.1rem, 5.5vw, 3.3rem); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 1rem; color: var(--ink); }
-    .hero h1 em { font-style: italic; color: var(--accent); }
-    .hero p { font-size: 1.02rem; color: var(--muted); line-height: 1.7; max-width: 540px; margin: 0 auto; }
- 
-    .stats-bar { display: flex; justify-content: center; gap: 2rem; margin: 1.5rem 0 0; flex-wrap: wrap; }
-    .stat-item { text-align: center; }
-    .stat-number { font-family: 'DM Mono', monospace; font-size: 1.4rem; font-weight: 500; color: var(--accent); }
-    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
- 
-    .search-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
-    .search-heading { font-family: 'DM Serif Display', serif; font-size: 1.4rem; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 0.2rem; }
-    .search-label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 0.85rem; }
-    #understand { scroll-margin-top: 5rem; }
-    #resultBox { scroll-margin-top: 6rem; } /* extra room: the box is still 12px low (fade-in) when the scroll target is measured */
-    .input-row { display: flex; gap: 0.75rem; }
-    .level-row { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; flex-wrap: wrap; }
-    .level-row label { font-size: 0.78rem; color: var(--muted); }
-    .level-row select { background: var(--bg, #0b1210); color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.6rem; font: inherit; font-size: 0.85rem; }
- 
-    input[type="text"] { flex: 1; padding: 0.85rem 1.2rem; font-family: 'DM Sans', sans-serif; font-size: 1rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); outline: none; transition: border-color 0.2s; }
-    input[type="text"]:focus { border-color: var(--accent); }
-    input[type="text"]::placeholder { color: var(--muted); opacity: 1; }
- 
-    button { padding: 0.85rem 1.8rem; background: var(--accent); color: var(--on-accent); border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.1s; white-space: nowrap; }
-    button:hover { background: var(--accent-hover); }
-    button:active { transform: scale(0.98); }
-    button:disabled { background: #aaa; cursor: not-allowed; }
- 
-    .examples { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    .examples span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
- 
-    .pill { font-size: 0.8rem; padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 20px; color: var(--muted); cursor: pointer; background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
-    .pill:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
- 
-    .more-topics-btn { font-size: 0.8rem; padding: 0.3rem 0.8rem; border: 1px dashed var(--border); border-radius: 20px; color: var(--muted); cursor: pointer; background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
-    .more-topics-btn:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
- 
- 
-    .loading { display: none; text-align: center; padding: 3rem 0; }
-    .loading.visible { display: block; }
- 
-    .dna-loader { display: flex; justify-content: center; gap: 5px; margin-bottom: 1.5rem; }
-    .dna-loader span { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: dna 1.2s ease-in-out infinite; }
-    .dna-loader span:nth-child(1) { animation-delay: 0s; }
-    .dna-loader span:nth-child(2) { animation-delay: 0.1s; }
-    .dna-loader span:nth-child(3) { animation-delay: 0.2s; }
-    .dna-loader span:nth-child(4) { animation-delay: 0.3s; }
-    .dna-loader span:nth-child(5) { animation-delay: 0.4s; }
-    @keyframes dna { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; } 50% { transform: translateY(-10px) scale(1.2); opacity: 1; } }
- 
-    .loading-text { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; font-style: italic; }
-    .loading-steps { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; }
-    .loading-step { font-size: 0.8rem; color: var(--muted); opacity: 0.4; transition: all 0.3s; font-family: 'DM Mono', monospace; }
-    .loading-step.active { opacity: 1; color: var(--accent); }
-    .loading-step.done { opacity: 0.6; text-decoration: line-through; }
- 
-    .error-box { display: none; background: color-mix(in srgb, var(--error) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); border-radius: 12px; padding: 1rem 1.25rem; font-size: 0.88rem; color: var(--error); margin-bottom: 1.5rem; }
-    .error-box.visible { display: block; }
- 
-    .result-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 1.5rem; overflow: hidden; display: none; animation: fadeUp 0.4s ease; }
-    .result-box.visible { display: block; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
- 
-    .result-header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .result-header-left { display: flex; align-items: center; gap: 0.75rem; }
-    .result-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-    .result-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-    .result-topic { font-family: 'DM Serif Display', serif; font-size: 0.95rem; color: var(--ink); }
- 
-    .copy-btn { font-size: 0.75rem; padding: 0.4rem 0.9rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; }
-    .copy-btn:hover { background: var(--bg); color: var(--ink); }
- 
-    .listen-btn { font-size: 0.75rem; padding: 0.4rem 0.9rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem; }
-    .listen-btn:hover { background: var(--bg); color: var(--ink); }
-    .listen-btn.playing { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
-    .listen-btn.loading { opacity: 0.6; cursor: not-allowed; }
- 
-    .save-summary-btn { font-size: 0.75rem; padding: 0.4rem 0.9rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
-    .save-summary-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .save-summary-btn.saved { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
- 
-    .result-content { padding: 2rem; line-height: 1.8; font-size: 0.97rem; color: var(--ink); }
-    .result-content h1, .result-content h2 { font-family: 'DM Serif Display', serif; margin: 1.5rem 0 0.75rem; color: var(--ink); }
-    .result-content h2 { font-size: 1.3rem; }
-    .result-content h3 { font-size: 1.1rem; margin: 1.2rem 0 0.5rem; font-weight: 500; }
-    .result-content p { margin-bottom: 1rem; }
-    .result-content ul, .result-content ol { padding-left: 1.5rem; margin-bottom: 1rem; }
-    .result-content li { margin-bottom: 0.4rem; }
-    .result-content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-light); }
-    .result-content a:hover { border-color: var(--accent); }
-    .result-content strong { font-weight: 500; }
- 
-    .chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: none; margin-bottom: 2rem; }
-    .chat-box.visible { display: block; }
-    .cards-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: none; margin-bottom: 1.5rem; }
-    .cards-box.visible { display: block; }
-    .cards-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; }
-    .cards-head .cards-title { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .cards-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .cards-list { border-top: 1px solid var(--border); padding: 1rem 1.5rem 1.25rem; display: none; gap: 0.6rem; flex-direction: column; }
-    .cards-list.visible { display: flex; }
-    .cards-hint { font-size: 0.8rem; color: var(--muted); }
-    .flashcard { white-space: normal; overflow: visible; text-align: left; line-height: 1.45; font-size: 0.95rem; width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; cursor: pointer; color: var(--ink); font: inherit; }
-    .flashcard:hover, .flashcard:active, .flashcard:focus-visible { background: var(--bg); transform: none; border-color: var(--accent); }
-    .flashcard .fc-q, .flashcard .fc-a { overflow-wrap: anywhere; }
-    .flashcard .fc-q { font-weight: 500; }
-    .flashcard .fc-a { display: none; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border); color: var(--muted); }
-    .flashcard.open .fc-a { display: block; }
-    .chat-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .chat-messages { padding: 1rem 1.5rem; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; }
-    .chat-msg { padding: 0.75rem 1rem; border-radius: 12px; font-size: 0.9rem; line-height: 1.6; max-width: 85%; animation: fadeUp 0.3s ease; }
-    .chat-msg.user { background: var(--accent); color: var(--on-accent); align-self: flex-end; border-radius: 12px 12px 2px 12px; }
-    .chat-msg.ai { background: var(--bg); color: var(--ink); align-self: flex-start; border: 1px solid var(--border); border-radius: 12px 12px 12px 2px; }
-    .chat-msg.typing { opacity: 0.6; font-style: italic; }
-    .chat-msg.ai p { margin-bottom: 0.5rem; }
-    .chat-msg.ai p:last-child { margin-bottom: 0; }
-    .chat-msg.ai strong { font-weight: 600; color: var(--ink); }
-    .chat-msg.ai ol, .chat-msg.ai ul { padding-left: 1.25rem; margin-bottom: 0.5rem; }
-    .chat-msg.ai li { margin-bottom: 0.35rem; }
-    .chat-msg.ai h1, .chat-msg.ai h2, .chat-msg.ai h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; }
-    .chat-input-row { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; }
-    .chat-input-row input { flex: 1; padding: 0.65rem 1rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--bg); }
-    .chat-input-row button { padding: 0.65rem 1.2rem; font-size: 0.85rem; border-radius: 8px; }
- 
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
-    .modal-overlay.visible { display: flex; }
-    .modal { background: var(--card); border-radius: 16px; padding: 2rem; width: 380px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: fadeUp 0.3s ease; position: relative; }
-    .modal-title { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 0.3rem; }
-    .modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; }
-    .modal input { width: 100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); outline: none; margin-bottom: 0.75rem; transition: border-color 0.15s, opacity 0.15s; }
-    .modal input:focus { border-color: var(--accent); }
-    .modal input:disabled { opacity: 0.55; cursor: not-allowed; }
-    .modal input.input-error { border-color: var(--error); }
-    .modal-hint { font-size: 0.74rem; color: var(--muted); margin: -0.4rem 0 0.75rem; padding-left: 0.1rem; }
-    .modal-btn { width: 100%; padding: 0.85rem; background: var(--accent); color: var(--on-accent); border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-bottom: 0.75rem; transition: background 0.15s, opacity 0.15s; }
-    .modal-btn:hover { background: var(--accent-hover); }
-    .modal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .modal-switch { text-align: center; font-size: 0.82rem; color: var(--muted); }
-    .modal-switch a { color: var(--accent); cursor: pointer; text-decoration: none; }
-    .modal-forgot { text-align: right; margin: -0.4rem 0 1rem; }
-    .modal-forgot a { font-size: 0.78rem; color: var(--muted); cursor: pointer; text-decoration: none; }
-    .modal-forgot a:hover { color: var(--accent); text-decoration: underline; }
-    .modal-back { font-size: 0.78rem; color: var(--muted); cursor: pointer; display: inline-block; margin-bottom: 1rem; }
-    .modal-back:hover { color: var(--accent); }
-    .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
-    .modal-error { font-size: 0.82rem; color: var(--error); margin-bottom: 0.75rem; display: none; padding: 0.6rem 0.8rem; border-radius: 8px; background: rgba(192,57,43,0.08); line-height: 1.4; }
-    .modal-error.visible { display: block; }
-    .modal-error.success { color: var(--accent); background: rgba(45,106,79,0.08); }
-    .modal-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; }
-    .modal-tab { flex: 1; padding: 0.5rem; border: 1.5px solid var(--border); border-radius: 8px; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; color: var(--muted); }
-    .modal-tab.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-    .modal-tab:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .library-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.9rem 0.6rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; border-radius: 8px; }
-    .library-item:hover { background: var(--bg); }
-    .library-item-topic { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--ink); margin-bottom: 0.2rem; }
-    .library-item-date { font-size: 0.72rem; color: var(--muted); }
-    .library-item-arrow { color: var(--muted); font-size: 0.9rem; flex-shrink: 0; margin-top: 0.2rem; }
-    .library-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
-    .library-empty-icon { font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.5; }
- 
-    .user-menu { display: flex; align-items: center; gap: 0.75rem; }
-    .user-btn { font-size: 0.8rem; padding: 0.35rem 0.9rem; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
-    .user-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .user-btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-    .user-btn.primary:hover { background: var(--accent-hover); }
- 
-    .shop-section { background: var(--card); border-top: 1px solid var(--border); padding: 4rem 2rem; position: relative; z-index: 1; }
-    .shop-inner { max-width: 860px; margin: 0 auto; }
-    .shop-header { text-align: center; margin-bottom: 2.5rem; }
-    .shop-badge { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 0.3rem 0.9rem; border-radius: 20px; margin-bottom: 1rem; }
-    .shop-title { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--ink); letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-    .shop-sub { font-size: 0.9rem; color: var(--muted); }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
-    .shop-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; transition: all 0.2s; }
-    .shop-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.2); transform: translateY(-2px); }
-    .shop-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
-    .shop-icon { font-size: 2rem; }
-    .shop-levels { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-end; }
-    .level-tag { font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 4px; letter-spacing: 0.05em; }
-    .level-tag.hs { background: #1e3a2f; color: #74c69d; }
-    .level-tag.pm { background: #1e2a3a; color: #60a5fa; }
-    .level-tag.ms { background: #2d1b3d; color: #c084fc; }
-    .shop-card-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--ink); }
-    .shop-card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; flex: 1; }
-    .shop-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; }
-    .buy-btn { padding: 0.6rem 1.2rem; font-size: 0.85rem; border-radius: 8px; background: var(--accent); color: var(--on-accent); border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; }
-    .buy-btn:hover { background: var(--accent-hover); }
- 
-    .subscribe-bar { background: #1a1a18; color: #fff; padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; position: relative; z-index: 1; }
-
-    .faq-section { background: var(--bg); border-top: 1px solid var(--border); padding: 4rem 2rem; position: relative; z-index: 1; }
-    .faq-inner { max-width: 760px; margin: 0 auto; }
-    .faq-header { text-align: center; margin-bottom: 2.5rem; }
-    .faq-badge { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: rgba(45,106,79,0.1); padding: 0.3rem 0.9rem; border-radius: 20px; margin-bottom: 1rem; }
-    [data-theme="dark"] .faq-badge { background: rgba(74,222,128,0.12); }
-    .faq-title { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--ink); letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-    .faq-sub { font-size: 0.9rem; color: var(--muted); }
-    .faq-list { display: flex; flex-direction: column; gap: 0.75rem; }
-    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s; }
-    .faq-item.open { border-color: var(--accent); }
-    .faq-question { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.4rem; background: transparent; border: none; text-align: left; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--ink); }
-    .faq-question:hover { background: var(--bg); }
-    .faq-icon { flex-shrink: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1.1rem; transition: transform 0.25s ease; }
-    .faq-item.open .faq-icon { transform: rotate(45deg); }
-    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
-    .faq-answer-inner { padding: 0 1.4rem 1.1rem; font-size: 0.87rem; color: var(--muted); line-height: 1.7; }
-    .faq-answer-inner a { color: var(--accent); }
-    [data-theme="dark"] .subscribe-bar { background: var(--card); border-top: 1px solid var(--border); }
-    .subscribe-bar p { font-size: 0.9rem; color: #d1d5db; }
-    .subscribe-bar strong { color: white; }
-    .subscribe-input-row { display: flex; gap: 0.5rem; }
-    .subscribe-input-row input { padding: 0.6rem 1rem; border: 1px solid #374151; border-radius: 8px; background: #1f2937; color: white; font-size: 0.85rem; font-family: 'DM Sans', sans-serif; outline: none; width: 220px; }
-    .subscribe-input-row input::placeholder { color: #9ca3af; }
-    .subscribe-input-row input:focus { border-color: #4ade80; }
-    .subscribe-btn { padding: 0.6rem 1.2rem; background: #4ade80; color: #0f1412; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
-    .subscribe-btn:hover { background: #86efac; }
- 
- 
-    /* ── FRAMER ANIMATIONS ──────────────────────────────────────── */
- 
-    @keyframes spin { to { transform: rotate(360deg); } }
- 
-    .modal-hint a { color: var(--accent); }
-
-    /* Button shimmer */
-    button { position: relative; overflow: hidden; }
- 
-    button::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -75%;
-      width: 50%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-      transition: none;
-      pointer-events: none;
-    }
- 
-    button:hover::before {
-      left: 125%;
-      transition: left 0.7s ease;
-    }
- 
-    /* Result dot pulse */
-    @keyframes dotPulse {
-      0% { box-shadow: 0 0 0 0 rgba(45,106,79,0.4); }
-      70% { box-shadow: 0 0 0 8px rgba(45,106,79,0); }
-      100% { box-shadow: 0 0 0 0 rgba(45,106,79,0); }
-    }
- 
-    .result-dot { animation: dotPulse 2s ease-in-out infinite; }
- 
-    /* Pill hover lift */
-    .pill:hover { transform: translateY(-2px); }
- 
-    /* Input focus ring */
-    input[type="text"]:focus { box-shadow: 0 0 0 4px rgba(45,106,79,0.08); }
- 
-    /* Shop card stagger */
-    .shop-card {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
- 
-    .shop-card.in {
-      opacity: 1;
-      transform: translateY(0);
-    }
- 
-    .shop-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(45,106,79,0.15); }
-    .shop-card.in:hover { transform: translateY(-4px); }
- 
-    @media (max-width: 640px) {
-      main { padding: 1.75rem 1rem 3rem; }
-      .search-box { padding: 1.25rem; }
-      .input-row { flex-direction: column; }
-      .subscribe-bar { flex-direction: column; text-align: center; }
-      .subscribe-input-row { flex-direction: column; width: 100%; }
-      .subscribe-input-row input { width: 100%; }
-      .faq-section { padding: 3rem 1.25rem; }
-      .faq-question { padding: 1rem 1.1rem; font-size: 0.9rem; }
-      .faq-answer-inner { padding: 0 1.1rem 1rem; }
-    }
-
-    /* ── Accessibility, trust and study-guide additions ── */
-    #resultBox:focus { outline: none !important; }
-    .result-disclaimer { padding: 0.9rem 2rem; border-top: 1px solid var(--border); font-size: 0.78rem; line-height: 1.55; color: var(--muted); }
-    .guide-skip { display: block; width: 100%; margin-top: 0.75rem; background: none; border: none; color: var(--muted); font-size: 0.82rem; font-family: 'DM Sans', sans-serif; text-decoration: underline; cursor: pointer; }
-    .guide-skip:hover { color: var(--accent); }
-    @media (max-width: 640px) { .result-disclaimer { padding: 0.9rem 1.25rem; } }
-
-    /* ── Demo preview ── */
-    .demo-preview { max-width: 760px; margin: 0 auto 2.5rem; padding: 0 1.25rem; }
-    .demo-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; }
-    .demo-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .demo-topic-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .demo-topic-name { font-size: 0.85rem; font-weight: 500; color: var(--ink); flex: 1; min-width: 120px; }
-    .demo-evidence-badge { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 20px; white-space: nowrap; }
-    .demo-evidence-badge.strong { background: rgba(45,106,79,0.12); color: var(--accent); }
-    [data-theme="dark"] .demo-evidence-badge.strong { background: rgba(74,222,128,0.12); color: #4ade80; }
-    .demo-body { padding: 1rem 1.25rem; }
-    .demo-body p { font-size: 0.87rem; color: var(--ink); line-height: 1.7; margin: 0 0 0.6rem; }
-    .demo-citations { font-size: 0.78rem !important; color: var(--muted) !important; }
-    .demo-citations a { color: var(--accent); text-decoration: none; }
-    .demo-actions { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.25rem; border-top: 1px solid var(--border); gap: 0.75rem; flex-wrap: wrap; }
-    .demo-disclaimer { font-size: 0.72rem; color: var(--muted); flex: 1; }
-    .demo-try-btn { font-size: 0.8rem; font-weight: 500; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; padding: 0.35rem 0.9rem; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; transition: all 0.15s; }
-    .demo-try-btn:hover { background: var(--accent); color: var(--on-accent); }
-
-    /* ── Was this helpful ── */
-    .helpful-bar { display: none; align-items: center; gap: 0.75rem; padding: 0.75rem 2rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
-    .helpful-label { font-size: 0.82rem; color: var(--muted); flex: 1; min-width: 120px; }
-    .helpful-btn { background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 0.3rem 0.8rem; font-size: 0.82rem; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--muted); transition: all 0.15s; }
-    .helpful-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .helpful-btn.selected { border-color: var(--accent); background: rgba(45,106,79,0.1); color: var(--accent); }
-    .helpful-thanks { font-size: 0.82rem; color: var(--accent); display: none; }
-
-    /* ── Study guide enhancements ── */
-    .shop-card-meta { font-size: 0.75rem; color: var(--muted); margin-top: -0.25rem; }
-    .shop-card-objectives { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.2rem; }
-    .shop-card-objectives li { font-size: 0.78rem; color: var(--muted); display: flex; align-items: flex-start; gap: 0.4rem; }
-    .shop-card-objectives li::before { content: "✓"; color: var(--accent); font-size: 0.72rem; margin-top: 0.1rem; flex-shrink: 0; }
-
-    /* ── Task cards, topic browser, skeleton ── */
-    .task-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
-    .task-card { display: flex; flex-direction: column; gap: 0.45rem; padding: 1.15rem 1.2rem 1.05rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; text-decoration: none; color: var(--ink); transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
-    .task-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
-    .task-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); margin-bottom: 0.15rem; }
-    .task-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; line-height: 1.25; }
-    .task-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.55; flex: 1; }
-    .task-go { font-size: 0.8rem; font-weight: 500; color: var(--accent); margin-top: 0.2rem; }
-    @media (max-width: 760px) { .task-grid { grid-template-columns: 1fr; gap: 0.7rem; } .task-card { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.8rem; } .task-icon { margin: 0; } .task-title { flex: 1; min-width: 0; } .task-desc { flex-basis: 100%; } .task-go { display: none; } }
-
-    .topic-browser { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+    /* ── Cover: the question box ── */
+    /* Hallmark · part of the /site.css system · copy: verbatim, the lung cancer example keeps its wording and numbers exactly */
+    .home-cover { padding-bottom: var(--space-xl); }
+    @media (max-width: 430px) { .home-cover h1 { font-size: max(9.2vw, 1.875rem); } }   /* two even lines, not three */
+    .ask-level { flex: 0 0 16rem; border-left: 1px solid var(--border); }
+    .ask-level select { margin-left: var(--space-xs); width: calc(100% - var(--space-xs)); padding-right: var(--space-xl); appearance: none; cursor: pointer; }
+    .ask-level label { left: var(--space-lg); }
+    .ask-level::after { content: ''; position: absolute; right: var(--space-md); bottom: 22px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+    .ask-level option { background: var(--card); color: var(--ink); }
+    .more-topics-btn { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius); background: none; color: var(--on-field); }
+    .more-topics-btn:hover { background: var(--field-2); }
+    .more-topics-btn::after { content: ''; width: 7px; height: 7px; margin-top: calc(-1 * var(--space-2xs)); border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .more-topics-btn[aria-expanded="true"]::after { margin-top: var(--space-2xs); transform: rotate(225deg); }
+    .topic-browser { display: none; margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--field-line); }
     .topic-browser.open { display: block; }
-    .cat-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.85rem; }
-    .pill.cat-tab.active { background: var(--accent); color: var(--card); border-color: var(--accent); }
-    .pill.cat-tab.active:hover { background: var(--accent); color: var(--card); }
-    .topic-group { display: none; flex-wrap: wrap; gap: 0.4rem; }
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-bottom: var(--space-lg); }
+    .cat-tab { border-color: transparent; border-radius: var(--radius); padding: 0 var(--space-sm); }
+    .topic-group { display: none; flex-wrap: wrap; gap: var(--space-xs); }
     .topic-group.active { display: flex; }
-
-    .error-box .err-hint { display: block; margin-top: 0.5rem; font-size: 0.82rem; color: var(--muted); }
-    .error-box .err-hint a { color: var(--accent); }
-
-    /* ── Results dashboard ── */
-    .result-header-left { align-items: flex-start; min-width: 0; }
-    .result-heading { min-width: 0; }
-    .result-dot { margin-top: 0.35rem; flex-shrink: 0; }
-    .result-topic { font-size: 1.3rem; line-height: 1.25; margin-top: 0.15rem; overflow-wrap: anywhere; }
-    .result-content { padding: 1.5rem 2rem 1.75rem; line-height: 1.7; }
-    .result-content .rs-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.4rem; }
-    .result-content .rs-chip { font-size: 0.74rem; font-weight: 500; padding: 0.25rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--bg); white-space: nowrap; }
-    .result-content .rs-chip.src { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
-    .result-content .rs-notice { padding: 0.85rem 1rem; border-radius: 10px; background: color-mix(in srgb, #d97706 10%, transparent); border: 1px solid color-mix(in srgb, #d97706 30%, var(--border)); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.25rem; }
-    .result-content .rs-card { margin-bottom: 1.4rem; }
-    .result-content .rs-title { display: flex; align-items: center; gap: 0.55rem; font-family: 'DM Sans', sans-serif; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.7rem; }
-    .result-content .rs-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .result-content .rs-body p { margin-bottom: 0.7rem; font-size: 0.92rem; line-height: 1.7; }
-    .result-content .rs-body p:last-child { margin-bottom: 0; }
-    .result-content .rs-body ul, .result-content .rs-body ol { padding-left: 1.15rem; margin-bottom: 0; font-size: 0.9rem; line-height: 1.65; }
-    .result-content .rs-body li { margin-bottom: 0.45rem; }
-    .result-content .rs-plain .rs-body { padding: 1.1rem 1.25rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 0 12px 12px 0; }
-    .result-content .rs-plain .rs-body p { font-size: 1.05rem; line-height: 1.7; }
-    .result-content .rs-findings .rs-body ul, .result-content .rs-findings .rs-body ol { list-style: none; padding: 0; counter-reset: finding; display: flex; flex-direction: column; gap: 0.6rem; }
-    .result-content .rs-findings .rs-body li { counter-increment: finding; position: relative; margin: 0; padding: 0.8rem 1rem 0.8rem 3.1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; font-size: 0.93rem; line-height: 1.65; }
-    .result-content .rs-findings .rs-body li::before { content: counter(finding); position: absolute; left: 0.85rem; top: 0.8rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-    .result-content .rs-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.4rem; }
-    .result-content .rs-grid .rs-card { margin: 0; padding: 1.1rem 1.15rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
-    .result-content .rs-grid .rs-card:only-child { grid-column: 1 / -1; }
-    .result-content .rs-limits { border-color: color-mix(in srgb, #d97706 35%, var(--border)) !important; background: color-mix(in srgb, #d97706 6%, var(--card)) !important; }
-    .result-content .rs-limits .rs-title::before { background: #d97706; }
-    .result-content a.rs-cite, .chat-box a.rs-cite { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem; margin-left: 0.1rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 6px; font: 500 0.7rem 'DM Mono', monospace; line-height: 1; vertical-align: 0.1em; color: var(--accent); text-decoration: none; }
-    .result-content a.rs-cite:hover, .chat-box a.rs-cite:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-    .result-content .rs-evidence-note { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
-    .result-content .rs-sources-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-    .result-content .src-card { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-    .result-content .src-num { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); font: 500 0.75rem 'DM Mono', monospace; display: flex; align-items: center; justify-content: center; margin-top: 0.1rem; }
-    .result-content .src-main { min-width: 0; flex: 1; }
-    .result-content .src-title { font-weight: 500; font-size: 0.92rem; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; margin-bottom: 0.4rem; }
-    .result-content .src-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; align-items: center; font-size: 0.78rem; color: var(--muted); }
-    .result-content .src-type { font-weight: 600; font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--border); }
-    .result-content .src-type.pooled { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-    .result-content .src-type.trial { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-    .result-content a.src-link { font-weight: 500; color: var(--accent); border-bottom: none; margin-left: auto; }
-    .result-content a.src-link:hover { text-decoration: underline; }
-    .result-content .rs-empty { text-align: center; padding: 1.5rem 0.5rem 0.5rem; }
-    .result-content .rs-empty-icon { font-size: 2rem; opacity: 0.55; margin-bottom: 0.5rem; }
-    .result-content .rs-empty h3 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.3rem; margin: 0 0 0.5rem; }
-    .result-content .rs-empty p { color: var(--muted); font-size: 0.92rem; margin: 0 auto 1rem; max-width: 460px; }
-    .result-content .rs-empty ul { display: inline-block; text-align: left; color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
-    @media (max-width: 640px) {
-      .result-header { padding: 1rem 1.25rem; flex-wrap: wrap; }
-      .result-content { padding: 1.25rem; }
-      .result-content .rs-grid { grid-template-columns: 1fr; }
-      .result-content .src-card { flex-wrap: wrap; }
-      .result-content a.src-link { margin-left: 0; }
+    @media (max-width: 760px) {
+      .more-topics-btn { margin-left: calc(-1 * var(--space-sm)); }
+      .ask-level { flex-basis: auto; border-left: 0; border-top: 1px solid var(--border); padding-top: var(--space-xs); }
+      .ask-level select { margin-left: 0; width: 100%; }
+      .ask-level label { left: var(--space-md); top: 18px; }
     }
-</style>
+
+    /* ── The example spread: each claim shares a line with its evidence, across the fold ── */
+    .ex { --fp-num: max(1.5rem, calc(var(--spine) - 2 * var(--space-md))); grid-template-rows: repeat(4, auto) 1fr; }
+    .ex > .translation, .ex > .original { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; padding-block: var(--space-xl) var(--space-2xl); }
+    .ex > .translation { grid-column: 1; }
+    .ex > .original { grid-column: 2; }
+    .ex-head { grid-row: 1; padding-bottom: var(--space-lg); }
+    .ex-q { font-size: var(--text-2xl); letter-spacing: -0.02em; }
+    .ex-meta { margin-top: var(--space-xs); color: var(--muted); font-size: var(--text-sm); }
+    .ex-answer { margin-top: var(--space-sm); font-size: var(--text-lg); line-height: 1.4; }
+    .paper-title { margin-top: var(--space-xs); font-size: var(--text-lg); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+    .paper-title a { color: var(--ink); }
+    .original { font-family: var(--font-serif); }
+    .original .src-type { color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); }
+    .original .src-link, .original .src-num, .sources-panel :is(h2, h3) { font-family: var(--font-sans); }
+    .claims, .fp-rows { grid-row: 2 / span 3; display: grid; grid-template-rows: subgrid; list-style: none; }
+    .claims li, .fp-rows li { display: grid; align-items: center; gap: 0 var(--space-md); min-height: 84px; border-top: 1px solid var(--border); transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease); }
+    .claims li:last-child, .fp-rows li:last-child { border-bottom: 1px solid var(--border); }
+    .claims li { grid-template-columns: 6.5rem minmax(0, 1fr) auto; margin: 0 calc(-1 * var(--spine)) 0 0; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm); }
+    .claims b { font-size: 2.625rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .claims span { line-height: 1.4; }
+    .fp-rows li { grid-template-columns: var(--fp-num) minmax(0, 1fr) minmax(0, 1.2fr); margin-left: calc(-1 * var(--spine)); padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md); }
+    .fp-name { display: block; line-height: 1.3; }
+    .fp-est { display: block; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+    .claims li.lit, .fp-rows li.lit { background: var(--mark); color: var(--on-mark); }
+    .lit .fp-est, .lit .cite { color: inherit; }
+    .lit .cite { background: none; box-shadow: inset 0 0 0 1px currentColor; }
+    /* Right is always better. Log scale: x = (log2(v) + 0.6) / 3.8, where v is 1/HR for the two risk rows and RR for the response row. "No difference" (1) sits at 15.8%. */
+    .fp-plot { position: relative; align-self: stretch; }
+    .fp-plot::before { content: ''; position: absolute; inset-block: calc(-1 * var(--space-xs)); left: 15.8%; width: 1px; background: currentColor; }
+    .fp-dia { position: absolute; top: calc(50% - 11px); left: var(--x); width: var(--w); height: 22px; background: var(--accent); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+    .lit .fp-dia { background: currentColor; }
+    .fp-foot { grid-row: 5; display: grid; grid-template-columns: var(--fp-num) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-xs) var(--space-md); margin-left: calc(-1 * var(--spine) + var(--space-md)); align-content: start; padding-right: var(--space-sm); }
+    .fp-axis { grid-column: 3; display: flex; justify-content: space-between; gap: var(--space-xs); padding-top: var(--space-2xs); font-family: var(--font-sans); font-size: var(--text-xs); line-height: 1.3; color: var(--muted); }
+    .fp-note { grid-column: 2 / -1; max-width: 34em; margin-top: var(--space-md); font-family: var(--font-sans); font-size: var(--text-sm); color: var(--muted); }
+    .fp-note + .fp-note { margin-top: 0; }
+    .ex-foot { grid-area: 5 / 1; padding: var(--space-lg) var(--spine) var(--space-2xl) 0; }
+    .ex-foot > * + * { margin-top: var(--space-md); }
+    .ex-levels { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); color: var(--muted); font-size: var(--text-sm); }
+    .seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--radius); }
+    .seg button { min-height: 42px; padding: 0 clamp(var(--space-xs), 3.6vw, var(--space-md)); white-space: nowrap; border: 0; border-radius: 5px; background: none; color: var(--ink); font-size: 1rem; transition: background-color var(--dur-micro) var(--ease); }
+    .seg button:hover { background: var(--original); }
+    .seg button[aria-pressed="true"] { background: var(--original); color: var(--accent); font-weight: 600; }
+    .ex-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); }
+    .ex-go p { flex: 1 1 14rem; color: var(--muted); font-size: var(--text-sm); }
+    @media (max-width: 900px) {
+      .ex > .translation, .ex > .original, .claims, .fp-rows { display: block; }
+      .claims li { margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter); grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+      .fp-rows li { margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+      .fp-foot { margin-left: 0; padding-right: 0; }
+      /* The chart follows the numbers it draws, then the paper it comes from, then the summary text. */
+      .ex > .translation { padding-bottom: var(--space-lg); }
+      .ex > .original { padding-block: 0 var(--space-xl); }
+      .original .ex-head { padding: var(--space-lg) 0 0; }
+      .ex-foot { padding: var(--space-xl) var(--gutter) var(--space-2xl); }
+    }
+
+    /* ── Loading and errors ── */
+    .loading { display: none; }
+    .loading.visible { display: grid; }
+    .loading-text { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+    .loading-steps { display: grid; gap: var(--space-sm); margin-top: var(--space-lg); }
+    .loading-step { display: flex; align-items: center; gap: var(--space-sm); color: var(--muted); }
+    .loading-step::before { content: ''; flex: none; width: 18px; height: 18px; border: 2px solid var(--control); border-radius: 50%; }
+    .loading-step.active { color: var(--ink); font-weight: 600; }
+    .loading-step.active::before { border-color: var(--accent); border-right-color: transparent; animation: turn 900ms linear infinite; }
+    .loading-step.done { color: var(--ink); }
+    .loading-step.done::before { width: 10px; height: 18px; margin: calc(-1 * var(--space-2xs)) var(--space-2xs) 0; border-width: 0 2px 2px 0; border-color: var(--accent); border-radius: 0; transform: rotate(45deg); }
+    @keyframes turn { to { transform: rotate(1turn); } }
+    .sk-source { margin-bottom: var(--space-xl); }
+    @media (max-width: 900px) { .loading.visible { display: block; } .loading .original { display: none; } }
+    .error-box { display: none; margin: var(--space-xl) var(--edge) 0; }
+    .error-box.visible { display: block; }
+    .err-hint { display: block; margin-top: var(--space-2xs); color: var(--ink); }
+
+    /* ── The summary ── */
+    .result-box { display: none; }
+    .result-box.visible { display: block; }
+    .result-box:focus { outline: none; }
+    .result-topic.is-paper { font-size: var(--text-2xl); }
+    .save-summary-btn.saved { border-color: var(--accent); color: var(--accent); }
+    .result-content { border-top: 1px solid var(--border); }
+    .result-content:not(.facing) { padding: var(--space-xl) var(--edge); }
+    .result-content .translation, .result-content .original { padding-block: var(--space-xl) var(--space-2xl); }
+    .rs-meta { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin-bottom: var(--space-xl); color: var(--muted); font-size: var(--text-sm); }
+    .rs-chip { display: inline-flex; align-items: center; gap: var(--space-xs); }
+    .rs-chip .ev { color: var(--accent); }
+    .rs-notice { margin-bottom: var(--space-xl); padding: var(--space-md) var(--space-lg); border: 2px solid var(--error); border-radius: var(--radius); color: var(--ink); font-weight: 500; }
+    .translation .rs-card + .rs-card, .rs-grid .rs-card + .rs-card, .rs-card + .rs-grid { margin-top: var(--space-xl); }
+    .rs-title { margin-bottom: var(--space-sm); font-size: var(--text-xl); letter-spacing: -0.015em; }
+    .rs-plain .rs-body { font-size: var(--text-lg); line-height: 1.55; }
+    .rs-body > * + * { margin-top: var(--space-sm); }
+    .rs-body { max-width: 40em; overflow-wrap: anywhere; }
+    .rs-body ul, .rs-body ol { padding-left: 1.2em; }
+    .rs-body li + li { margin-top: var(--space-xs); }
+    .rs-body li::marker { color: var(--accent); }
+    .rs-evidence-note { color: var(--muted); font-size: var(--text-sm); }
+    .src-card { overflow-wrap: anywhere; }
+    .rs-empty { max-width: 40em; }
+    .rs-empty h3 { font-size: var(--text-2xl); }
+    .rs-empty p, .rs-empty ul, .rs-empty div { margin-top: var(--space-md); }
+    .rs-empty ul { padding-left: 1.2em; }
+    .result-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); padding: var(--space-lg) var(--edge); border-top: 1px solid var(--border); }
+    .result-disclaimer { flex: 1 1 24rem; max-width: 46em; color: var(--muted); font-size: var(--text-sm); }
+    .helpful-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+    .helpful-label { margin-right: var(--space-xs); }
+    .helpful-thanks { display: none; color: var(--accent); }
+
+    /* ── Flashcards and follow-up questions ── */
+    .study { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: var(--space-xl) var(--space-2xl); padding: 0 var(--edge); }
+    .study:has(.visible) { padding-block: var(--space-xl) var(--space-2xl); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .cards-box, .chat-box { display: none; min-width: 0; }
+    .cards-box.visible, .chat-box.visible { display: block; }
+    .study h3 { font-size: var(--text-xl); }
+    .study-sub { margin-top: var(--space-2xs); color: var(--muted); }
+    .cards-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+    .cards-list { display: none; margin-top: var(--space-lg); }
+    .cards-list.visible { display: grid; gap: var(--space-xs); }
+    .cards-hint { color: var(--muted); font-size: var(--text-sm); }
+    .flashcard { display: block; width: 100%; padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--ink); text-align: left; overflow-wrap: anywhere; transition: border-color var(--dur-micro) var(--ease); }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-q { font-weight: 600; }
+    .fc-a { display: none; margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--border); }
+    .flashcard.open .fc-a { display: block; }
+    .chat-messages { display: grid; gap: var(--space-md); max-height: 28rem; margin-top: var(--space-md); overflow-y: auto; }
+    .chat-messages:empty { margin: 0; }
+    .chat-msg { overflow-wrap: anywhere; }
+    .chat-msg > * + * { margin-top: var(--space-xs); }
+    .chat-msg.user { justify-self: end; max-width: 85%; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-lg); background: var(--original); }
+    .chat-msg.typing { color: var(--muted); }
+    .chat-msg ul, .chat-msg ol { padding-left: 1.2em; }
+    .chat-input-row { display: flex; gap: var(--space-xs); margin-top: var(--space-md); }
+    .text-input { width: 100%; min-width: 0; min-height: 48px; padding: 0 var(--space-md); border: 1px solid var(--control); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
+    .text-input::placeholder { color: var(--muted); opacity: 1; }
+    .text-input.input-error { border-color: var(--error); }
+
+    /* ── Compare: two papers, one row per question ── */
+    .section-head { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); align-items: end; align-items: last baseline; gap: var(--space-md) 0; margin-bottom: var(--space-xl); }
+    .section-head > :last-child { padding-left: var(--spine); }
+    .duo { table-layout: fixed; }
+    .duo [scope="row"], .duo thead td { width: 18%; }
+    .duo thead a { color: var(--ink); }
+    .duo thead span { display: block; margin-top: var(--space-2xs); color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
+    .duo b { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .duo tbody tr:last-child .paper { font-family: var(--font-sans); background: var(--bg); }
+    .duo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); margin-top: var(--space-lg); }
+    .duo-foot p { flex: 1 1 24rem; max-width: 46em; color: var(--muted); font-size: var(--text-sm); }
+    @media (max-width: 900px) {
+      .section-head { grid-template-columns: minmax(0, 1fr); }
+      .section-head > :last-child { padding-left: 0; }
+      .duo, .duo thead, .duo tbody { display: block; }
+      .duo tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-xs); }
+      .duo thead td { display: none; }
+      .duo th, .duo td { padding: var(--space-sm); }
+      .duo [scope="row"] { grid-column: 1 / -1; width: auto; padding: var(--space-md) 0 var(--space-2xs); border: 0; }
+      .duo .paper { padding-left: var(--space-sm); border: 0; box-shadow: none; }
+      .duo thead .paper { font-size: var(--text-md); }
+    }
+
+    /* ── Topic index ── */
+    .index-band { background: var(--field); color: var(--on-field); --focus: var(--on-field); }
+    .index-band .section-head p { color: var(--on-field-muted); }
+    .index-band .ev-key { margin-bottom: var(--space-lg); color: var(--on-field-muted); }
+    .index-band .ev-key .ev { color: var(--on-field); }
+    .topic-index { columns: 2; column-gap: var(--space-2xl); list-style: none; }
+    .topic-index li { break-inside: avoid; border-top: 1px solid var(--field-line); }
+    .topic-index a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 52px; padding: var(--space-xs) 0; color: inherit; line-height: 1.3; text-decoration: none; transition: background-color var(--dur-micro) var(--ease); }
+    .topic-index a:hover { background: var(--field-2); box-shadow: -8px 0 0 var(--field-2), 8px 0 0 var(--field-2); }
+    .index-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-xl); }
+    .index-go a { color: var(--on-field); }
+    .index-go .btn { border-color: var(--field-control); background: transparent; }
+    .index-go .btn:hover { border-color: var(--on-field); background: var(--field-2); }
+    @media (max-width: 900px) { .topic-index { columns: 1; } }
+
+    /* ── Study guides ── */
+    .guides { list-style: none; }
+    .guides li { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 27fr) minmax(0, 34fr) auto; gap: var(--space-md) var(--space-xl); align-items: start; padding: var(--space-lg) 0; border-top: 1px solid var(--border); }
+    .guides h3 { font-size: var(--text-2xl); letter-spacing: -0.02em; line-height: 1.15; }
+    .guides .pages { margin-top: var(--space-2xs); color: var(--muted); }
+    .guides ul { padding-left: 1.1em; list-style: disc; }
+    .guides ul li { display: list-item; padding: 0; border: 0; }
+    .guides ul li::marker { color: var(--accent); }
+    @media (max-width: 1100px) { .guides li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .guides .buy-btn { justify-self: start; } }
+    @media (max-width: 640px) { .guides li { grid-template-columns: minmax(0, 1fr); } .guides ul { display: none; } }   /* on a phone the paragraph above says what each guide covers */
+
+    /* ── Email and questions ── */
+    .subscribe-bar { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); align-items: center; gap: var(--space-lg) 0; padding: var(--space-2xl) var(--edge); background: var(--original); }
+    .subscribe-bar h2 { font-size: var(--text-2xl); }
+    .subscribe-bar p { max-width: 36em; margin-top: var(--space-xs); }
+    .subscribe-form { padding-left: var(--spine); }
+    .subscribe-form label { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-sm); }
+    .subscribe-input-row { display: flex; gap: var(--space-xs); }
+    .subscribe-bar .btn-secondary { background: var(--bg); }
+    .faq { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); gap: var(--space-xl) 0; }
+    .faq-head p { max-width: 22em; margin-top: var(--space-md); color: var(--muted); }
+    .faq-item { border-top: 1px solid var(--border); }
+    .faq-item:last-child { border-bottom: 1px solid var(--border); }
+    .faq-item h3 { font-size: var(--text-lg); }
+    .faq-question { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); width: 100%; min-height: 64px; padding: var(--space-sm) 0; border: 0; background: none; color: var(--ink); font-weight: 500; text-align: left; }
+    .faq-question:hover { color: var(--accent); }
+    .faq-question::after { content: ''; flex: none; width: 9px; height: 9px; margin: calc(-1 * var(--space-2xs)) var(--space-2xs) 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .faq-question[aria-expanded="true"]::after { margin-top: var(--space-2xs); transform: rotate(225deg); }
+    .faq-answer { max-width: 42em; padding: 0 var(--space-xl) var(--space-lg) 0; }
+    @media (max-width: 900px) {
+      .subscribe-bar, .faq { grid-template-columns: minmax(0, 1fr); }
+      .subscribe-form { padding-left: 0; }
+    }
+
+    /* ── Dialogs ── */
+    .modal-overlay { position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center; padding: var(--space-md); background: var(--scrim); overflow-y: auto; overscroll-behavior: contain; }
+    .modal-overlay.visible { display: flex; }
+    .modal { position: relative; display: flex; flex-direction: column; width: min(100%, 27rem); max-height: 100%; overflow-y: auto; padding: var(--space-xl) var(--space-lg) var(--space-lg); border-radius: var(--radius-lg); background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+    .modal.wide { width: min(100%, 42rem); }
+    .modal-close { position: absolute; top: var(--space-xs); right: var(--space-xs); display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); }
+    .modal-close:hover { background: var(--original); color: var(--ink); }
+    .modal-back { align-self: start; min-height: 32px; margin-bottom: var(--space-xs); }
+    .modal-title { padding-right: var(--space-xl); font-size: var(--text-2xl); }
+    .modal-sub { margin-top: var(--space-2xs); color: var(--muted); }
+    .modal-tabs { display: flex; gap: var(--space-2xs); margin-top: var(--space-lg); border-bottom: 1px solid var(--border); }
+    .modal-tab { min-height: 44px; padding: 0 var(--space-md); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); }
+    .modal-tab:hover { color: var(--ink); }
+    .modal-tab.active { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+    .modal-error { display: none; margin-top: var(--space-md); color: var(--error); }
+    .modal-error.visible { display: block; }
+    .modal-error.success { color: var(--accent); }
+    .field { margin-top: var(--space-md); }
+    .field label { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-sm); }
+    .modal-hint, .modal-forgot { margin-top: var(--space-xs); color: var(--muted); font-size: var(--text-sm); }
+    .modal-btn { width: 100%; margin-top: var(--space-lg); }
+    .modal-switch, .guide-skip { margin-top: var(--space-md); }
+    .modal-switch { color: var(--muted); }
+    @media (max-height: 760px) {   /* small laptops and phones: the whole sign-up form fits */
+      .modal { padding-block: var(--space-lg) var(--space-md); }
+      .modal-tabs { margin-top: var(--space-sm); }
+      .modal-btn, .modal-switch { margin-top: var(--space-sm); }
+    }
+    .guide-skip { min-height: 44px; }
+    .library-scroll { min-height: 8rem; margin: var(--space-md) calc(-1 * var(--space-xs)) 0; padding: 0 var(--space-xs); overflow-y: auto; }
+    .library-empty { padding: var(--space-xl) 0; color: var(--muted); }
+    .library-item { display: block; width: 100%; padding: var(--space-md) var(--space-xs); border: 0; border-top: 1px solid var(--border); background: none; color: var(--ink); text-align: left; }
+    .library-item:hover { background: var(--original); }
+    .library-item-topic { display: block; font-weight: 500; overflow-wrap: anywhere; }
+    .library-item-date { display: block; color: var(--muted); font-size: var(--text-sm); }
+    .library-view { padding-top: var(--space-md); border-top: 1px solid var(--border); }
+    .library-view > * + * { margin-top: var(--space-sm); }
+    .library-view h2 { margin-top: var(--space-lg); font-size: var(--text-xl); }
+    .library-view ul, .library-view ol { padding-left: 1.2em; }
+    .library-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--border); }
+    .btn-danger { border-color: var(--error); color: var(--error); }
+    .btn-danger:hover { border-color: var(--error); }
+
+    /* ── Account, in the header ── */
+    .user-menu { display: flex; align-items: center; gap: var(--space-2xs); }
+    .user-btn.primary { border-color: var(--field-control); }
+    .user-name { max-width: 9rem; overflow: hidden; color: var(--on-field-muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+  </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "835baa76f907492a9ff87f734a9e47fe"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="site-header">
-  <a class="brand" href="/" aria-label="MedSumAI home">
+  <a class="brand" href="/">
     <span class="logo">Med<span>Sum</span>AI</span>
-    <span class="tagline">Biomedical Research Summarizer</span>
+    <span class="tagline">Biomedical research summarizer</span>
   </a>
   <nav class="topnav" aria-label="Main">
     <a href="/topics/">Topics</a>
     <a class="nav-cta" href="/compare">Compare</a>
     <a href="/methodology.html">How it works</a>
-    <a href="#shop">Study Guides</a>
-    <a href="#" id="myLibraryLink" onclick="openLibrary(); return false;" style="display:none">My Summaries</a>
-    <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+    <a href="#shop">Study guides</a>
+    <a href="#" id="myLibraryLink" onclick="openLibrary(); return false;" style="display:none">My summaries</a>
+    <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
     <div class="user-menu" id="userMenu">
       <button class="user-btn" onclick="showModal('login')">Log in</button>
       <button class="user-btn primary" onclick="showModal('signup')">Sign up</button>
     </div>
   </nav>
 </header>
- 
-<main id="main">
-  <section class="hero" aria-labelledby="heroTitle">
-    <div class="eyebrow">Biomedical research for students</div>
-    <h1 id="heroTitle">Understand the science <em>behind the headlines.</em></h1>
-    <p>Get PubMed research explained at your reading level, compare studies side by side, and check what the AI says against the papers.</p>
-    <div class="stats-bar">
-      <div class="stat-item">
-        <div class="stat-number">Free</div>
-        <div class="stat-label">No signup to search</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">3</div>
-        <div class="stat-label">Reading levels</div>
-      </div>
-      <div class="stat-item" id="statSearchesItem" style="display:none">
-        <div class="stat-number" id="statSearches">—</div>
-        <div class="stat-label">Summaries Generated</div>
-      </div>
-    </div>
-  </section>
 
-  <section class="search-box" id="understand" aria-labelledby="searchHeading">
-    <h2 class="search-heading" id="searchHeading">Understand a research paper</h2>
-    <label class="search-label" for="topicInput">Paste a PubMed link, PMID or DOI, or enter a topic.</label>
-    <div class="input-row">
-      <input type="text" id="topicInput" placeholder="Topic, PubMed link, PMID or DOI" />
-      <button id="searchBtn" onclick="search()">Explain it →</button>
+<main id="main">
+  <section class="cover home-cover" id="understand" aria-labelledby="heroTitle">
+    <div class="cover-head">
+      <h1 id="heroTitle">Find out what the research actually says</h1>
+      <p class="cover-lede">Get PubMed research explained at your reading level, compare studies side by side, and check what the AI says against the papers.</p>
     </div>
-    <div class="level-row">
-      <label for="levelSelect">Explain it for</label>
-      <select id="levelSelect">
-        <option value="high_school">High school (AP Bio)</option>
-        <option value="undergrad" selected>College undergrad</option>
-        <option value="premed">Pre-med / med student</option>
-      </select>
+    <div class="ask" role="search">
+      <div class="ask-field">
+        <label for="topicInput">Topic, PubMed link, PMID or DOI</label>
+        <input type="text" id="topicInput" placeholder="For example, CRISPR cancer therapy" autocomplete="off" />
+      </div>
+      <div class="ask-field ask-level">
+        <label for="levelSelect">Reading level</label>
+        <select id="levelSelect">
+          <option value="high_school">High school (AP Bio)</option>
+          <option value="undergrad" selected>College undergrad</option>
+          <option value="premed">Pre-med / med student</option>
+        </select>
+      </div>
+      <button class="btn" id="searchBtn" type="button" onclick="search()">Explain it</button>
     </div>
-    <div class="examples">
-      <span>Popular:</span>
-      <button type="button" class="pill" onclick="setTopic('Alzheimer disease')">Alzheimer's</button>
+    <div class="examples" role="group" aria-label="Popular topics">
+      <button type="button" class="pill" onclick="setTopic('Alzheimer disease')">Alzheimer’s</button>
       <button type="button" class="pill" onclick="setTopic('cancer immunotherapy')">Cancer immunotherapy</button>
       <button type="button" class="pill" onclick="setTopic('CRISPR gene therapy')">CRISPR gene therapy</button>
       <button type="button" class="pill" onclick="setTopic('mRNA vaccines')">mRNA vaccines</button>
       <button type="button" class="pill" onclick="setTopic('antibiotic resistance')">Antibiotic resistance</button>
       <button type="button" class="pill" onclick="setTopic('obesity GLP-1 drugs')">GLP-1 drugs</button>
-      <button type="button" class="more-topics-btn" id="browseTopicsBtn" aria-expanded="false" aria-controls="topicsDropdown" onclick="toggleTopicsDropdown()">Browse by category ▾</button>
+      <button type="button" class="more-topics-btn" id="browseTopicsBtn" aria-expanded="false" aria-controls="topicsDropdown" onclick="toggleTopicsDropdown()">Browse by category</button>
     </div>
     <div class="topic-browser" id="topicsDropdown">
-      <div class="cat-tabs" role="group" aria-label="Topic categories">
-        <button type="button" class="pill cat-tab active" aria-pressed="true" aria-controls="topicGroup0" onclick="showTopicGroup(this)">Neurology</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup1" onclick="showTopicGroup(this)">Cardiology</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup2" onclick="showTopicGroup(this)">Oncology</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup3" onclick="showTopicGroup(this)">Infectious Disease</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup4" onclick="showTopicGroup(this)">Mental Health</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup5" onclick="showTopicGroup(this)">Aging &amp; Longevity</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup6" onclick="showTopicGroup(this)">Endocrinology</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup7" onclick="showTopicGroup(this)">Women's &amp; Reproductive Health</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup8" onclick="showTopicGroup(this)">Pediatrics</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup9" onclick="showTopicGroup(this)">Nutrition &amp; Lifestyle</button>
-        <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup10" onclick="showTopicGroup(this)">Immunology &amp; Autoimmune</button>
-      </div>
-      <div class="topic-group active" id="topicGroup0" role="group" aria-label="Neurology topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('Parkinson disease')">Parkinson's</button>
+    <div class="cat-tabs" role="group" aria-label="Topic categories">
+          <button type="button" class="pill cat-tab active" aria-pressed="true" aria-controls="topicGroup0" onclick="showTopicGroup(this)">Neurology</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup1" onclick="showTopicGroup(this)">Cardiology</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup2" onclick="showTopicGroup(this)">Oncology</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup3" onclick="showTopicGroup(this)">Infectious disease</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup4" onclick="showTopicGroup(this)">Mental health</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup5" onclick="showTopicGroup(this)">Aging and longevity</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup6" onclick="showTopicGroup(this)">Endocrinology</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup7" onclick="showTopicGroup(this)">Women’s and reproductive health</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup8" onclick="showTopicGroup(this)">Pediatrics</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup9" onclick="showTopicGroup(this)">Nutrition and lifestyle</button>
+          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup10" onclick="showTopicGroup(this)">Immunology and autoimmune</button>
+        </div>
+        <div class="topic-group active" id="topicGroup0" role="group" aria-label="Neurology topics">
+            <button type="button" class="pill" onclick="setTopicFromDropdown('Parkinson disease')">Parkinson’s</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('multiple sclerosis')">Multiple sclerosis</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('epilepsy treatment')">Epilepsy</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('migraine prevention')">Migraine</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('stroke recovery')">Stroke recovery</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('ALS treatment')">ALS</button>
           </div>
-      <div class="topic-group" id="topicGroup1" role="group" aria-label="Cardiology topics">
+        <div class="topic-group" id="topicGroup1" role="group" aria-label="Cardiology topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('atrial fibrillation')">Atrial fibrillation</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('hypertension treatment')">Hypertension</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('heart failure')">Heart failure</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('cholesterol statins')">Cholesterol</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('coronary artery disease')">Coronary artery disease</button>
           </div>
-      <div class="topic-group" id="topicGroup2" role="group" aria-label="Oncology topics">
+        <div class="topic-group" id="topicGroup2" role="group" aria-label="Oncology topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('lung cancer immunotherapy')">Lung cancer</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('breast cancer treatment')">Breast cancer</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('CRISPR gene therapy')">CRISPR</button>
@@ -563,14 +420,14 @@
             <button type="button" class="pill" onclick="setTopicFromDropdown('prostate cancer treatment')">Prostate cancer</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('CAR T-cell therapy')">CAR T-cell therapy</button>
           </div>
-      <div class="topic-group" id="topicGroup3" role="group" aria-label="Infectious Disease topics">
+        <div class="topic-group" id="topicGroup3" role="group" aria-label="Infectious Disease topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('COVID-19 long COVID')">Long COVID</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('antibiotic resistance')">Antibiotic resistance</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('HIV treatment')">HIV</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('tuberculosis treatment')">Tuberculosis</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('influenza vaccine')">Influenza vaccine</button>
           </div>
-      <div class="topic-group" id="topicGroup4" role="group" aria-label="Mental Health topics">
+        <div class="topic-group" id="topicGroup4" role="group" aria-label="Mental Health topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('depression treatment')">Depression</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('anxiety disorder')">Anxiety</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('ADHD medication')">ADHD</button>
@@ -578,347 +435,371 @@
             <button type="button" class="pill" onclick="setTopicFromDropdown('PTSD treatment')">PTSD</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('bipolar disorder')">Bipolar disorder</button>
           </div>
-      <div class="topic-group" id="topicGroup5" role="group" aria-label="Aging and Longevity topics">
+        <div class="topic-group" id="topicGroup5" role="group" aria-label="Aging and Longevity topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('aging longevity senescence')">Longevity</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('dementia prevention')">Dementia</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('osteoporosis treatment')">Osteoporosis</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('sarcopenia muscle aging')">Sarcopenia</button>
           </div>
-      <div class="topic-group" id="topicGroup6" role="group" aria-label="Endocrinology topics">
+        <div class="topic-group" id="topicGroup6" role="group" aria-label="Endocrinology topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('type 1 diabetes')">Type 1 diabetes</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('thyroid disorders')">Thyroid disorders</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('obesity GLP-1 drugs')">GLP-1 drugs</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('PCOS treatment')">PCOS</button>
           </div>
-      <div class="topic-group" id="topicGroup7" role="group" aria-label="Women's and Reproductive Health topics">
+        <div class="topic-group" id="topicGroup7" role="group" aria-label="Women's and Reproductive Health topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('pregnancy complications')">Pregnancy complications</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('endometriosis treatment')">Endometriosis</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('menopause hormone therapy')">Menopause</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('fertility IVF')">Fertility & IVF</button>
+            <button type="button" class="pill" onclick="setTopicFromDropdown('fertility IVF')">Fertility and IVF</button>
           </div>
-      <div class="topic-group" id="topicGroup8" role="group" aria-label="Pediatrics topics">
+        <div class="topic-group" id="topicGroup8" role="group" aria-label="Pediatrics topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('childhood asthma')">Childhood asthma</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('autism spectrum disorder')">Autism</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('pediatric vaccines')">Pediatric vaccines</button>
           </div>
-      <div class="topic-group" id="topicGroup9" role="group" aria-label="Nutrition and Lifestyle topics">
+        <div class="topic-group" id="topicGroup9" role="group" aria-label="Nutrition and Lifestyle topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('gut microbiome health')">Gut microbiome</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('intermittent fasting')">Intermittent fasting</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('sleep deprivation health effects')">Sleep & health</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('exercise cardiovascular health')">Exercise & heart health</button>
+            <button type="button" class="pill" onclick="setTopicFromDropdown('sleep deprivation health effects')">Sleep and health</button>
+            <button type="button" class="pill" onclick="setTopicFromDropdown('exercise cardiovascular health')">Exercise and heart health</button>
           </div>
-      <div class="topic-group" id="topicGroup10" role="group" aria-label="Immunology and Autoimmune topics">
+        <div class="topic-group" id="topicGroup10" role="group" aria-label="Immunology and Autoimmune topics">
             <button type="button" class="pill" onclick="setTopicFromDropdown('rheumatoid arthritis treatment')">Rheumatoid arthritis</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('lupus treatment')">Lupus</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('psoriasis biologics')">Psoriasis</button>
             <button type="button" class="pill" onclick="setTopicFromDropdown('allergy immunotherapy')">Allergy immunotherapy</button>
           </div>
     </div>
+    <p class="cover-note">Free, no account needed.<span id="statSearchesItem" style="display:none"> <span id="statSearches"></span> summaries written so far.</span></p>
   </section>
 
-  <div class="task-grid" role="group" aria-label="What would you like to do?">
-    <a class="task-card" href="/compare">
-      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M6.5 9h0M17.5 9h0M6.5 13h0M17.5 13h0"/></svg></span>
-      <span class="task-title">Compare multiple studies</span>
-      <span class="task-desc">Compare 2–5 papers and see where they agree and differ.</span>
-      <span class="task-go">Open Compare →</span>
-    </a>
-    <a class="task-card" href="/topics/">
-      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-      <span class="task-title">Explore research topics</span>
-      <span class="task-desc">Browse curated, pre-written summaries of high-interest topics.</span>
-      <span class="task-go">Browse topics →</span>
-    </a>
-  </div>
+  <section class="loading facing" id="loading" role="status" aria-live="polite">
+    <div class="translation">
+      <p class="loading-text">Reading the research</p>
+      <div class="loading-steps">
+        <div class="loading-step" id="step1">Searching PubMed</div>
+        <div class="loading-step" id="step2">Reading abstracts</div>
+        <div class="loading-step" id="step3">Writing your summary</div>
+        <div class="loading-step" id="step4">Laying it out</div>
+      </div>
+    </div>
+    <div class="original" aria-hidden="true">
+      <div class="sk-source"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+      <div class="sk-source"><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+      <div class="sk-source"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+    </div>
+  </section>
 
-  <!-- Demo preview: shows a real sample summary so first-time visitors know what to expect -->
-  <div class="demo-preview" id="demoPreview">
-    <div class="demo-label">↓ Here's what you get</div>
-    <div class="demo-card">
-      <div class="demo-topic-row">
-        <span class="demo-dot"></span>
-        <span class="demo-topic-name">Cancer immunotherapy · checkpoint inhibitors</span>
-        <span class="demo-evidence-badge strong">Landmark RCTs · outcomes analysis</span>
-      </div>
-      <div class="demo-body">
-        <p>PD-1/PD-L1 checkpoint inhibitors (pembrolizumab, nivolumab) have shown durable responses across multiple solid tumor types. In advanced melanoma, 5-year overall survival reached 34% with pembrolizumab monotherapy in KEYNOTE-001 and 52% with nivolumab plus ipilimumab in CheckMate 067 — each figure reflects a distinct treatment group and trial design. Exploratory analyses suggest associations between response rates and biomarkers such as tumor mutational burden and PD-L1 expression; their role in guiding treatment decisions is an active area of research.</p>
-        <p class="demo-citations">Sources: <a href="https://pubmed.ncbi.nlm.nih.gov/30715153/" target="_blank" rel="noopener">PMID 30715153</a> (KEYNOTE-001, 5-yr OS) · <a href="https://pubmed.ncbi.nlm.nih.gov/31562797/" target="_blank" rel="noopener">PMID 31562797</a> (CheckMate 067, 5-yr OS) · <a href="https://pubmed.ncbi.nlm.nih.gov/34389558/" target="_blank" rel="noopener">PMID 34389558</a> (exploratory biomarker analysis)</p>
-      </div>
-      <div class="demo-actions">
-        <span class="demo-disclaimer">Curated educational example · Based on published research · Not medical advice</span>
-        <button class="demo-try-btn" onclick="setTopic('cancer immunotherapy checkpoint inhibitors'); document.getElementById('topicInput').scrollIntoView({behavior:'smooth'})">Try this topic →</button>
-      </div>
-    </div>
-  </div>
- 
-  <div class="loading" id="loading" role="status" aria-live="polite">
-    <div class="dna-loader"><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="loading-text">Searching PubMed...</div>
-    <div class="loading-steps">
-      <div class="loading-step" id="step1">⟳ Searching PubMed database</div>
-      <div class="loading-step" id="step2">⟳ Fetching article abstracts</div>
-      <div class="loading-step" id="step3">⟳ Generating AI summary</div>
-      <div class="loading-step" id="step4">⟳ Formatting results</div>
-    </div>
-    <div class="skeleton-card" aria-hidden="true">
-      <div class="sk sk-title"></div>
-      <div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div>
-      <div class="sk-row"><div class="sk sk-box"></div><div class="sk sk-box"></div></div>
-    </div>
-  </div>
- 
-  <div class="error-box" id="errorBox" role="alert"></div>
- 
-  <div class="result-box" id="resultBox" tabindex="-1">
+  <div class="error-box notice notice-error" id="errorBox" role="alert"></div>
+
+  <section class="result-box" id="resultBox" tabindex="-1" aria-labelledby="resultTopic" data-trace>
     <div class="result-header">
-      <div class="result-header-left">
-        <div class="result-dot"></div>
-        <div class="result-heading">
-          <div class="result-label">Research overview · PubMed sourced</div>
-          <div class="result-topic" id="resultTopic"></div>
-        </div>
+      <div class="result-heading">
+        <h2 class="result-topic" id="resultTopic">Your summary</h2>
+        <p class="result-label">Research summary, sourced from PubMed</p>
       </div>
-      <div style="display:flex;gap:0.5rem;align-items:center;">
-        <button class="copy-btn" onclick="copyResult()">Copy</button>
-        <button class="save-summary-btn" id="saveBtn" onclick="saveSummary()">🔖 Save</button>
+      <div class="result-actions">
+        <button type="button" class="btn btn-secondary btn-sm copy-btn" onclick="copyResult()">Copy</button>
+        <button type="button" class="btn btn-secondary btn-sm save-summary-btn" id="saveBtn" onclick="saveSummary()">Save</button>
       </div>
     </div>
     <div class="result-content" id="resultContent"></div>
-    <div class="result-disclaimer">Educational summary of published research, written by AI. It can contain mistakes, so check the linked PubMed sources. This is not medical advice; talk to a qualified clinician about health decisions.</div>
-    <!-- Was this helpful? widget -->
-    <div class="helpful-bar" id="helpfulBar" role="region" aria-label="Feedback">
-      <span class="helpful-label">Was this summary helpful?</span>
-      <button class="helpful-btn" id="helpfulYes" aria-label="Yes, helpful" onclick="rateHelpful('yes')">👍 Yes</button>
-      <button class="helpful-btn" id="helpfulNo" aria-label="Not helpful" onclick="rateHelpful('no')">👎 No</button>
-      <span class="helpful-thanks" id="helpfulThanks">Thanks for the feedback!</span>
-    </div>
-  </div>
- 
-  <div class="cards-box" id="cardsBox">
-    <div class="cards-head">
-      <div class="cards-title">Flashcards</div>
-      <div class="cards-actions">
-        <button class="copy-btn" id="cardsBtn" onclick="makeCards()">Make flashcards from this summary</button>
-        <button class="copy-btn" id="ankiBtn" onclick="downloadAnki()" style="display:none">Download for Anki</button>
+    <div class="result-foot">
+      <p class="result-disclaimer">Educational summary of published research, written by AI. It can contain mistakes, so check the linked PubMed sources. This is not medical advice; talk to a qualified clinician about health decisions.</p>
+      <div class="helpful-bar" id="helpfulBar" role="region" aria-label="Feedback">
+        <span class="helpful-label">Was this summary helpful?</span>
+        <button type="button" class="btn btn-secondary btn-sm helpful-btn" id="helpfulYes" aria-label="Yes, helpful" onclick="rateHelpful('yes')">Yes</button>
+        <button type="button" class="btn btn-secondary btn-sm helpful-btn" id="helpfulNo" aria-label="No, not helpful" onclick="rateHelpful('no')">No</button>
+        <span class="helpful-thanks" id="helpfulThanks" role="status">Thanks for the feedback</span>
       </div>
     </div>
-    <div class="cards-list" id="cardsList" aria-live="polite"></div>
+  </section>
+
+  <div class="study">
+    <section class="cards-box" id="cardsBox" aria-labelledby="cardsTitle">
+      <h3 id="cardsTitle">Flashcards</h3>
+      <p class="study-sub">Question-and-answer cards to study from, ready for Anki.</p>
+      <div class="cards-actions">
+        <button type="button" class="btn btn-secondary" id="cardsBtn" onclick="makeCards()">Make flashcards from this summary</button>
+        <button type="button" class="btn btn-secondary" id="ankiBtn" onclick="downloadAnki()" style="display:none">Download for Anki</button>
+      </div>
+      <div class="cards-list" id="cardsList" aria-live="polite"></div>
+    </section>
+
+    <section class="chat-box" id="chatBox" aria-labelledby="chatTitle">
+      <h3 id="chatTitle">Follow-up questions</h3>
+      <p class="study-sub">Answers come from this summary and its sources.</p>
+      <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+      <div class="chat-input-row">
+        <input type="text" class="text-input" id="chatInput" placeholder="How large was the study?" aria-label="Ask a follow-up question" />
+        <button type="button" class="btn btn-secondary" onclick="sendChat()">Ask</button>
+      </div>
+    </section>
   </div>
 
-  <div class="chat-box" id="chatBox">
-    <div class="chat-header">💬 Follow-up Questions</div>
-    <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-    <div class="chat-input-row">
-      <input type="text" id="chatInput" placeholder="Ask a follow-up question..." aria-label="Ask a follow-up question" />
-      <button onclick="sendChat()">Send</button>
+  <!-- The example: real figures from one PubMed meta-analysis. Hidden after the first search. -->
+  <section class="facing ex" id="demoPreview" aria-labelledby="exTitle" data-trace="keep">
+    <div class="translation">
+      <div class="ex-head">
+        <h2 class="ex-q" id="exTitle">Does immunotherapy before lung cancer surgery help?</h2>
+        <p class="ex-meta">Example summary</p>
+        <p class="ex-answer">Yes. Added to chemotherapy, it beat chemotherapy alone.</p>
+      </div>
+      <ol class="claims">
+        <li data-src="1" class="lit"><b>35%</b><span>lower risk of death</span><span class="cite" title="Line 1 on the facing page">1</span></li>
+        <li data-src="2"><b>41%</b><span>lower risk of setbacks, such as the cancer returning, or death</span><span class="cite" title="Line 2 on the facing page">2</span></li>
+        <li data-src="3"><b>5.5×</b><span>as likely to have no living tumor left at surgery</span><span class="cite" title="Line 3 on the facing page">3</span></li>
+      </ol>
     </div>
-  </div>
-</main>
- 
-<!-- Auth Modal -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <button class="modal-close" aria-label="Close" onclick="hideModal()">✕</button>
-    <a class="modal-back" id="modalBack" onclick="switchTab('login')" style="display:none">← Back to log in</a>
-    <div class="modal-title" id="modalTitle">Welcome back</div>
-    <div class="modal-sub" id="modalSub">Log in to save your summaries</div>
-    <div class="modal-tabs" id="modalTabs">
-      <button class="modal-tab active" id="loginTab" onclick="switchTab('login')">Log in</button>
-      <button class="modal-tab" id="signupTab" onclick="switchTab('signup')">Sign up</button>
+    <div class="original">
+      <ol class="fp-rows" aria-label="Pooled results from the paper, with 95% confidence intervals">
+        <li data-src="1" class="lit"><span class="cite" aria-hidden="true">1</span><span><span class="fp-name">Overall survival</span><span class="fp-est">HR 0.65 (0.54 to 0.79)</span></span><span class="fp-plot" aria-hidden="true"><span class="fp-dia" style="--x:24.7%;--w:14.4%"></span></span></li>
+        <li data-src="2"><span class="cite" aria-hidden="true">2</span><span><span class="fp-name">Event-free survival</span><span class="fp-est">HR 0.59 (0.52 to 0.67)</span></span><span class="fp-plot" aria-hidden="true"><span class="fp-dia" style="--x:31%;--w:9.6%"></span></span></li>
+        <li data-src="3"><span class="cite" aria-hidden="true">3</span><span><span class="fp-name">Complete pathological response</span><span class="fp-est">RR 5.52 (4.25 to 7.15)</span></span><span class="fp-plot" aria-hidden="true"><span class="fp-dia" style="--x:70.7%;--w:19.7%"></span></span></li>
+      </ol>
+      <div class="fp-foot">
+        <div class="fp-axis" aria-hidden="true"><span>No difference</span><span>Better</span></div>
+        <p class="fp-note">Each diamond pools the trials, and its width is the uncertainty. Farther right is better, whether that means a lower risk or a higher chance. HR is a hazard ratio, RR a risk ratio.</p>
+        <p class="fp-note">These are trial averages, not a prediction for one person. The abstract’s results give no side-effect numbers.</p>
+      </div>
+      <div class="ex-head">
+        <p class="src-type"><span class="ev ev-pooled" aria-hidden="true"></span>Meta-analysis of 8 randomized trials, 3,387 patients</p>
+        <p class="paper-title">Neoadjuvant Chemoimmunotherapy for NSCLC: A Systematic Review and Meta-Analysis</p>
+        <p class="src-meta"><span class="src-venue">JAMA Oncology, 2024</span><a class="src-link" href="https://pubmed.ncbi.nlm.nih.gov/38512301/" target="_blank" rel="noopener">Read it on PubMed</a></p>
+      </div>
     </div>
-    <div class="modal-error" id="modalError"></div>
-    <input type="email" id="authEmail" aria-label="Email address" placeholder="Email address" autocomplete="email" />
-    <input type="password" id="authPassword" aria-label="Password" placeholder="Password" autocomplete="current-password" />
-    <input type="password" id="authPasswordConfirm" aria-label="Confirm password" placeholder="Confirm password" autocomplete="new-password" style="display:none" />
-    <div class="modal-hint" id="passwordHint" style="display:none">At least 6 characters</div>
-    <div class="modal-forgot" id="forgotRow"><a onclick="switchTab('forgot')">Forgot password?</a></div>
-    <button class="modal-btn" id="authSubmitBtn" onclick="handleAuth()">Log in</button>
-    <div class="modal-hint">How your data is used: <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
-    <div class="modal-switch" id="modalSwitch">Don't have an account? <a onclick="switchTab('signup')">Sign up free</a></div>
-  </div>
-</div>
-
-<!-- Library Modal -->
-<div class="modal-overlay" id="libraryModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="My Summaries" style="width:600px; max-width:92vw; max-height:82vh; display:flex; flex-direction:column;">
-    <button class="modal-close" aria-label="Close" onclick="closeLibrary()">✕</button>
-    <div class="modal-title">My Summaries</div>
-    <div class="modal-sub" id="librarySub">Your saved research summaries</div>
-    <div id="libraryList" style="overflow-y:auto; flex:1; margin:0 -0.5rem; padding:0 0.5rem;">
-      <div style="text-align:center; padding:2rem 0; color:var(--muted); font-size:0.9rem;">Loading...</div>
-    </div>
-  </div>
-</div>
-
-<!-- Library Item Viewer -->
-<div class="modal-overlay" id="libraryViewModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Saved summary" style="width:640px; max-width:92vw; max-height:82vh; display:flex; flex-direction:column;">
-    <button class="modal-close" aria-label="Close" onclick="closeLibraryView()">✕</button>
-    <a class="modal-back" onclick="closeLibraryView(); openLibrary();" style="display:inline-block; margin-bottom:0.5rem;">← Back to My Summaries</a>
-    <div class="modal-title" id="libraryViewTopic" style="font-size:1.25rem;"></div>
-    <div class="modal-sub" id="libraryViewDate"></div>
-    <div id="libraryViewContent" style="overflow-y:auto; flex:1; line-height:1.75; font-size:0.93rem; color:var(--ink); padding-top:0.5rem; border-top:1px solid var(--border); margin-top:0.5rem;"></div>
-    <div style="display:flex; gap:0.5rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
-      <button class="copy-btn" style="flex:1; padding:0.6rem;" onclick="copyLibraryItem()">Copy</button>
-      <button class="copy-btn" style="flex:1; padding:0.6rem; color:var(--error); border-color:var(--error);" onclick="deleteLibraryItem()">🗑 Delete</button>
-    </div>
-  </div>
-</div>
- 
-<!-- Study Guide Modal -->
-<div class="modal-overlay" id="guideModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-    <button class="modal-close" aria-label="Close" onclick="closeGuide()">✕</button>
-    <div class="modal-title" id="guideTitle">Get the study guide</div>
-    <div class="modal-sub">It's a free PDF. Add your email if you'd like new guides and updates; it's optional.</div>
-    <div class="modal-error" id="guideError" role="alert"></div>
-    <input type="email" id="guideEmail" placeholder="your@email.com" autocomplete="email" aria-label="Email address (optional)" />
-    <button class="modal-btn" id="guideSubmitBtn" onclick="confirmGuide(true)">Download &amp; join the weekly email</button>
-    <button class="guide-skip" onclick="confirmGuide(false)">No thanks, just download</button>
-  </div>
-</div>
-
-<!-- Shop Section -->
-<section class="shop-section" id="shop">
-  <div class="shop-inner">
-    <div class="shop-header">
-      <div class="shop-badge">Study Guides</div>
-      <h2 class="shop-title">Master Medical Concepts</h2>
-      <p class="shop-sub">AI-generated PDF study guides for high school, pre-med, and medical school.</p>
-    </div>
-    <div class="shop-grid">
-      <div class="shop-card">
-        <div class="shop-card-top">
-          <div class="shop-icon">🧬</div>
-          <div class="shop-levels"><span class="level-tag hs">High School</span><span class="level-tag pm">Pre-Med</span><span class="level-tag ms">Med School</span></div>
+    <div class="ex-foot">
+      <div class="ex-levels">
+        <span id="exLevelLabel">Written for</span>
+        <div class="seg" role="group" aria-labelledby="exLevelLabel">
+          <button type="button" data-level="high_school" aria-pressed="false">High school</button>
+          <button type="button" data-level="undergrad" aria-pressed="true">College</button>
+          <button type="button" data-level="premed" aria-pressed="false">Pre-med</button>
         </div>
-        <h3 class="shop-card-title">Immune System</h3>
-        <p class="shop-card-meta">18 pages · 3 levels</p>
-        <p class="shop-card-desc">Innate to adaptive immunity, antibodies, vaccines, autoimmune diseases, and how your body fights infections.</p>
-        <ul class="shop-card-objectives">
+      </div>
+      <p data-level-text="high_school" hidden>Some people with lung cancer got immunotherapy (a drug that helps the immune system attack cancer) plus chemo before surgery. Others got chemo alone. The group that got both died at a lower rate, and more of them had no living cancer left in what surgeons removed.</p>
+      <p data-level-text="undergrad">In non-small cell lung cancer, adding immunotherapy to chemotherapy before surgery (neoadjuvant treatment) improved survival. It also made a complete pathological response, meaning no viable tumor in the removed tissue, far more common.</p>
+      <p data-level-text="premed" class="num" hidden>Neoadjuvant chemoimmunotherapy vs chemotherapy in resectable NSCLC: OS HR 0.65 (95% CI 0.54–0.79), EFS HR 0.59 (0.52–0.67), MPR RR 3.42 (2.83–4.15), pCR RR 5.52 (4.25–7.15). EFS benefit held with PD-L1 below 1% (HR 0.74, 0.62–0.89).</p>
+      <div class="ex-go">
+        <button type="button" class="btn btn-secondary" onclick="setTopic('cancer immunotherapy'); focusSearch()">Try cancer immunotherapy</button>
+        <p>Your summaries are written by AI from several studies.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The two other things to do here: compare papers, read a finished topic -->
+  <div class="task-grid">
+  <section class="band" aria-labelledby="compareTitle">
+    <div class="section-head">
+      <h2 id="compareTitle">When studies disagree, put them side by side</h2>
+      <p>Compare lines up 2 to 5 papers: who was studied, what was tested, what was found, and where they part ways.</p>
+    </div>
+    <table class="side duo" role="table">
+      <caption class="sr-only">An example: two trials of giving babies allergy foods early</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <td role="cell"></td>
+          <th role="columnheader" scope="col" class="paper"><a href="https://pubmed.ncbi.nlm.nih.gov/25705822/" target="_blank" rel="noopener">Randomized trial of peanut consumption in infants at risk for peanut allergy</a><span>LEAP trial, 2015</span></th>
+          <th role="columnheader" scope="col" class="paper"><a href="https://pubmed.ncbi.nlm.nih.gov/26943128/" target="_blank" rel="noopener">Randomized Trial of Introduction of Allergenic Foods in Breast-Fed Infants</a><span>EAT trial, 2016</span></th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th role="rowheader" scope="row">Who was studied</th>
+          <td role="cell" class="paper"><b>640</b> babies with severe eczema, egg allergy or both</td>
+          <td role="cell" class="paper"><b>1,303</b> breast-fed babies from the general population</td>
+        </tr>
+        <tr role="row">
+          <th role="rowheader" scope="row">What was tested</th>
+          <td role="cell" class="paper">Eating peanut until age 5, or avoiding it</td>
+          <td role="cell" class="paper">Six allergy foods from 3 months, or the usual start near 6 months</td>
+        </tr>
+        <tr role="row">
+          <th role="rowheader" scope="row">What was found</th>
+          <td role="cell" class="paper">Peanut allergy in <b>1.9%</b> who ate it and <b>13.7%</b> who avoided it, among babies with a negative skin test at the start</td>
+          <td role="cell" class="paper">Allergy to any of the six foods in <b>5.6%</b> who started early and <b>7.1%</b> who did not, a gap small enough to be chance</td>
+        </tr>
+        <tr role="row">
+          <th role="rowheader" scope="row">Where they differ</th>
+          <td role="cell" class="paper">One food, tested in babies already at high risk</td>
+          <td role="cell" class="paper">Six foods, any baby, and a plan that was not easy to keep. Among families who kept to it, allergy fell to <b>2.4%</b> against <b>7.3%</b></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="duo-foot">
+      <p>An example written from the two PubMed abstracts. For education, not advice on feeding a baby.</p>
+      <a class="btn btn-secondary task-card" href="/compare">Compare papers</a>
+    </div>
+  </section>
+
+  <section class="band index-band" aria-labelledby="topicsTitle">
+    <div class="section-head">
+      <h2 id="topicsTitle">Topics ready to read</h2>
+      <p>Summaries already written, with no wait. Each mark is one of the papers behind it, so you can see what kind of evidence you are getting.</p>
+    </div>
+    <ul class="ev-key" aria-label="What the marks mean">
+      <li><span class="ev ev-pooled" aria-hidden="true"></span>Pooled evidence</li>
+      <li><span class="ev" aria-hidden="true"></span>Clinical trial</li>
+      <li><span class="ev ev-other" aria-hidden="true"></span>Review or other paper</li>
+    </ul>
+    <ul class="topic-index">
+      <!-- topics:start (written by tools/build_topics.py) -->
+      <li><a href="/topics/adhd-treatment.html"><span>ADHD treatment: stimulants and beyond</span><span class="ev-strip" role="img" aria-label="5 systematic reviews, 2 narrative reviews, 1 randomized controlled trial"><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span></span></a></li>
+      <li><a href="/topics/concussion-recovery.html"><span>Concussion recovery in teens</span><span class="ev-strip" role="img" aria-label="3 research articles, 2 randomized controlled trials, 1 meta-analysis, 1 systematic review, 1 narrative review"><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span></span></a></li>
+      <li><a href="/topics/gut-microbiome-and-health.html"><span>Gut microbiome and health</span><span class="ev-strip" role="img" aria-label="4 narrative reviews, 2 meta-analyses, 1 systematic review, 1 randomized controlled trial"><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span></span></a></li>
+      <li><a href="/topics/sleep-deprivation-health-effects.html"><span>Health effects of sleep deprivation</span><span class="ev-strip" role="img" aria-label="4 meta-analyses, 3 narrative reviews, 1 systematic review"><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span></span></a></li>
+      <li><a href="/topics/intermittent-fasting.html"><span>Intermittent fasting</span><span class="ev-strip" role="img" aria-label="5 narrative reviews, 3 randomized controlled trials"><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-trial" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span></span></a></li>
+      <li><a href="/topics/vitamin-d-and-depression.html"><span>Vitamin D and depression</span><span class="ev-strip" role="img" aria-label="4 systematic reviews, 2 meta-analyses, 2 narrative reviews"><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-pooled" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span><span class="ev ev-other" aria-hidden="true"></span></span></a></li>
+      <!-- topics:end -->
+    </ul>
+    <div class="index-go">
+      <a class="btn task-card" href="/topics/">Browse all topics</a>
+      <a href="#understand" onclick="focusSearch(event)">Ask about something else</a>
+    </div>
+  </section>
+
+  </div>
+
+  <section class="band" id="shop" aria-labelledby="guidesTitle">
+    <div class="section-head">
+      <h2 id="guidesTitle">Free study guides</h2>
+      <p>AI-generated PDFs written at three levels: high school, pre-med and med school.</p>
+    </div>
+    <ul class="guides">
+      <li>
+        <div><h3>Immune system</h3><p class="pages">14 pages</p></div>
+        <p>Innate to adaptive immunity, antibodies, vaccines, autoimmune diseases, and how your body fights infections.</p>
+        <ul>
           <li>Distinguish innate vs. adaptive immune responses</li>
           <li>Explain B-cell and T-cell activation</li>
           <li>Understand vaccine mechanisms and autoimmunity</li>
         </ul>
-        <div class="shop-card-footer">
-          <button class="buy-btn" onclick="openGuide('https://drive.google.com/file/d/1iFfKYDbWQ6l0fSwrTuUd_IdjnBKwZ_nw/view?usp=sharing','Immune System')">Download PDF →</button>
-        </div>
-      </div>
-      <div class="shop-card">
-        <div class="shop-card-top">
-          <div class="shop-icon">🔬</div>
-          <div class="shop-levels"><span class="level-tag hs">High School</span><span class="level-tag pm">Pre-Med</span><span class="level-tag ms">Med School</span></div>
-        </div>
-        <h3 class="shop-card-title">Cell Biology</h3>
-        <p class="shop-card-meta">22 pages · 3 levels</p>
-        <p class="shop-card-desc">Cell structure, organelles, division, signaling pathways, and metabolism. Covers mitosis, meiosis, apoptosis, and cell communication.</p>
-        <ul class="shop-card-objectives">
+        <button type="button" class="btn btn-secondary buy-btn" aria-label="Download PDF: Immune system" onclick="openGuide('https://drive.google.com/file/d/1iFfKYDbWQ6l0fSwrTuUd_IdjnBKwZ_nw/view?usp=sharing','Immune System')">Download PDF</button>
+      </li>
+      <li>
+        <div><h3>Cell biology</h3><p class="pages">20 pages</p></div>
+        <p>Cell structure, organelles, division, signaling pathways, and metabolism. Covers mitosis, meiosis, apoptosis, and cell communication.</p>
+        <ul>
           <li>Identify organelle functions and cell membrane dynamics</li>
           <li>Compare mitosis and meiosis step by step</li>
           <li>Trace major cell signaling cascades</li>
         </ul>
-        <div class="shop-card-footer">
-          <button class="buy-btn" onclick="openGuide('https://drive.google.com/file/d/1vFxaEZT1kjyDlNfGPmv57YaI5Khf8KVG/view?usp=sharing','Cell Biology')">Download PDF →</button>
-        </div>
-      </div>
-      <div class="shop-card">
-        <div class="shop-card-top">
-          <div class="shop-icon">🧪</div>
-          <div class="shop-levels"><span class="level-tag hs">High School</span><span class="level-tag pm">Pre-Med</span><span class="level-tag ms">Med School</span></div>
-        </div>
-        <h3 class="shop-card-title">Genetics</h3>
-        <p class="shop-card-meta">20 pages · 3 levels</p>
-        <p class="shop-card-desc">DNA replication, transcription, translation, inheritance patterns, mutations, and genetic diseases. Includes pedigree analysis and CRISPR basics.</p>
-        <ul class="shop-card-objectives">
+        <button type="button" class="btn btn-secondary buy-btn" aria-label="Download PDF: Cell biology" onclick="openGuide('https://drive.google.com/file/d/1vFxaEZT1kjyDlNfGPmv57YaI5Khf8KVG/view?usp=sharing','Cell Biology')">Download PDF</button>
+      </li>
+      <li>
+        <div><h3>Genetics</h3><p class="pages">21 pages</p></div>
+        <p>DNA replication, transcription, translation, inheritance patterns, mutations, and genetic diseases. Includes CRISPR basics.</p>
+        <ul>
           <li>Explain the central dogma with clinical examples</li>
           <li>Solve Mendelian and complex inheritance problems</li>
           <li>Understand CRISPR mechanisms and pharmacogenomics</li>
         </ul>
-        <div class="shop-card-footer">
-          <button class="buy-btn" onclick="openGuide('https://drive.google.com/file/d/1oAIubohZ8_EwE_JTuNxA39Q3qq4ph4tc/view?usp=sharing','Genetics')">Download PDF →</button>
-        </div>
+        <button type="button" class="btn btn-secondary buy-btn" aria-label="Download PDF: Genetics" onclick="openGuide('https://drive.google.com/file/d/1oAIubohZ8_EwE_JTuNxA39Q3qq4ph4tc/view?usp=sharing','Genetics')">Download PDF</button>
+      </li>
+    </ul>
+  </section>
+
+  <section class="subscribe-bar" aria-labelledby="emailTitle">
+    <div>
+      <h2 id="emailTitle">Research summaries by email</h2>
+      <p>A plain-English summary of new research, cited from PubMed. Free, and every email has a one-click unsubscribe.</p>
+    </div>
+    <div class="subscribe-form">
+      <label for="subscribeEmail">Email address</label>
+      <div class="subscribe-input-row">
+        <input type="email" class="text-input" id="subscribeEmail" placeholder="your@email.com" autocomplete="email" />
+        <button type="button" class="btn btn-secondary subscribe-btn" onclick="subscribe()">Subscribe</button>
       </div>
     </div>
-  </div>
-</section>
- 
-<!-- Subscribe Bar -->
-<div class="subscribe-bar">
-  <p><strong>One plain-English research summary a week.</strong> Free, sourced from PubMed, unsubscribe in one click.</p>
-  <div class="subscribe-input-row">
-    <input type="email" id="subscribeEmail" placeholder="your@email.com" aria-label="Email address" />
-    <button class="subscribe-btn" onclick="subscribe()">Subscribe →</button>
-  </div>
-</div>
- 
-<!-- FAQ Section -->
-<section class="faq-section" id="faq">
-  <div class="faq-inner">
-    <div class="faq-header">
-      <div class="faq-badge">FAQ</div>
-      <h2 class="faq-title">Common Questions</h2>
-      <p class="faq-sub">Everything you might want to know before diving in.</p>
+  </section>
+
+  <section class="band faq" id="faq" aria-labelledby="faqTitle">
+    <div class="faq-head">
+      <h2 id="faqTitle">Questions</h2>
+      <p>Short answers. The full method is on the <a href="/methodology.html">How it works</a> page.</p>
     </div>
     <div class="faq-list" id="faqList">
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Is MedSumAI's information accurate?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">Every summary is generated from real, current articles pulled directly from PubMed — the U.S. National Library of Medicine's database of over 35 million biomedical papers. Each summary links back to its original source so you can verify anything yourself. That said, AI-generated summaries can occasionally misinterpret or oversimplify complex findings, so MedSumAI is best used as a starting point for understanding research, not as a replacement for reading the original paper or talking to a medical professional.</div></div>
+        <h3><button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)"><span>Is MedSumAI’s information accurate?</span></button></h3>
+        <p class="faq-answer">Every summary is written from real, current articles pulled from PubMed, the U.S. National Library of Medicine’s database of more than 35 million biomedical papers, and each point links back to its source so you can check it yourself. AI summaries can still misread or oversimplify complex findings, so use MedSumAI as a starting point for understanding research, not as a replacement for reading the original paper or talking to a medical professional.</p>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Is this medical advice?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">No. MedSumAI summarizes published research for educational purposes only — it does not diagnose conditions, recommend treatments, or replace a conversation with a doctor. If you're making a health decision, always consult a qualified healthcare provider.</div></div>
+        <h3><button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)"><span>Is this medical advice?</span></button></h3>
+        <p class="faq-answer">No. MedSumAI summarizes published research for education only. It doesn’t diagnose conditions, recommend treatments or replace a conversation with a doctor. For a health decision, talk to a qualified healthcare provider.</p>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Is MedSumAI free?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">Yes — searching topics, reading summaries, and using the follow-up chat are all completely free, no account required. Creating a free account lets you save summaries to revisit later. The study guide PDFs are also free to download.</div></div>
+        <h3><button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)"><span>Is MedSumAI free?</span></button></h3>
+        <p class="faq-answer">Yes. Summaries, flashcards, follow-up questions, Compare and the study guide PDFs are all free, with no account needed. A free account only adds saving summaries to come back to later.</p>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Do I need an account to use it?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">Not for searching and reading summaries — that works for everyone. An account is only needed if you want to save summaries to your personal library and revisit them later from the "My Summaries" page.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          How does the follow-up chat work?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">After generating a summary, you can ask follow-up questions about it directly — like "what were the key findings?" or "how large was the study?" The AI answers based on the specific summary and sources it just generated for you, so the conversation stays grounded in that research.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Where do the citations come from?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">Every citation links directly to the original article on PubMed. MedSumAI doesn't invent or paraphrase sources — it pulls real titles, authors, and links from PubMed's public database, so you can always click through and read the full paper yourself.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Who are the study guides for?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">The free PDF study guides are written to work at multiple levels — high school biology, pre-med coursework, and med school review — covering foundational topics like immunology, cell biology, and genetics. They're a good fit whether you're studying for a class or just curious.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">
-          Who built MedSumAI?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer"><div class="faq-answer-inner">MedSumAI was built by a high school student who wanted to make biomedical research easier to access and understand — for students and anyone curious about the science behind medicine. You can find the project's code on <a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank">GitHub</a>.</div></div>
+        <h3><button type="button" class="faq-question" aria-expanded="false" onclick="toggleFaq(this)"><span>Who built MedSumAI?</span></button></h3>
+        <p class="faq-answer">A high school student who wanted to make biomedical research easier to find and understand, for students and anyone curious about the science behind medicine. The code is on <a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank" rel="noopener">GitHub</a>.</p>
       </div>
     </div>
+  </section>
+</main>
+
+<!-- Log in / sign up -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button type="button" class="modal-close" aria-label="Close" onclick="hideModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <button type="button" class="modal-back link-btn" id="modalBack" onclick="switchTab('login')" style="display:none">Back to log in</button>
+    <h2 class="modal-title" id="modalTitle">Welcome back</h2>
+    <p class="modal-sub" id="modalSub">Log in to save your summaries</p>
+    <div class="modal-tabs" id="modalTabs">
+      <button type="button" class="modal-tab active" id="loginTab" onclick="switchTab('login')">Log in</button>
+      <button type="button" class="modal-tab" id="signupTab" onclick="switchTab('signup')">Sign up</button>
+    </div>
+    <p class="modal-error" id="modalError" role="alert"></p>
+    <div class="field"><label for="authEmail">Email address</label><input type="email" class="text-input" id="authEmail" autocomplete="email" aria-describedby="modalError" /></div>
+    <div class="field"><label for="authPassword">Password</label><input type="password" class="text-input" id="authPassword" autocomplete="current-password" /></div>
+    <div class="field" hidden><label for="authPasswordConfirm">Confirm password</label><input type="password" class="text-input" id="authPasswordConfirm" autocomplete="new-password" /></div>
+    <p class="modal-hint" id="passwordHint" style="display:none">At least 6 characters</p>
+    <p class="modal-forgot" id="forgotRow"><button type="button" class="link-btn" onclick="switchTab('forgot')">Forgot password?</button></p>
+    <button type="button" class="btn modal-btn" id="authSubmitBtn" onclick="handleAuth()">Log in</button>
+    <p class="modal-hint">How your data is used: <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+    <p class="modal-switch" id="modalSwitch">Don’t have an account? <button type="button" class="link-btn" onclick="switchTab('signup')">Sign up free</button></p>
   </div>
-</section>
+</div>
+
+<!-- My summaries -->
+<div class="modal-overlay" id="libraryModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closeLibrary()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <h2 class="modal-title" id="libraryTitle">My summaries</h2>
+    <p class="modal-sub" id="librarySub">Your saved research summaries</p>
+    <div class="library-scroll" id="libraryList"><p class="library-empty">Loading…</p></div>
+  </div>
+</div>
+
+<!-- One saved summary -->
+<div class="modal-overlay" id="libraryViewModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="libraryViewTopic">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closeLibraryView()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <button type="button" class="modal-back link-btn" onclick="closeLibraryView(); openLibrary();">Back to My summaries</button>
+    <h2 class="modal-title" id="libraryViewTopic">Saved summary</h2>
+    <p class="modal-sub" id="libraryViewDate"></p>
+    <div class="library-scroll library-view" id="libraryViewContent"></div>
+    <div class="library-actions">
+      <button type="button" class="btn btn-secondary copy-btn" onclick="copyLibraryItem()">Copy</button>
+      <button type="button" class="btn btn-secondary btn-danger copy-btn" onclick="deleteLibraryItem()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Study guide -->
+<div class="modal-overlay" id="guideModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closeGuide()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <h2 class="modal-title" id="guideTitle">Get the study guide</h2>
+    <p class="modal-sub">It’s a free PDF. Add your email if you’d like new guides and updates; it’s optional.</p>
+    <p class="modal-error" id="guideError" role="alert"></p>
+    <div class="field"><label for="guideEmail">Email address (optional)</label><input type="email" class="text-input" id="guideEmail" placeholder="your@email.com" autocomplete="email" /></div>
+    <button type="button" class="btn modal-btn" id="guideSubmitBtn" onclick="confirmGuide(true)">Download and join the email list</button>
+    <button type="button" class="link-btn guide-skip" onclick="confirmGuide(false)">No thanks, just download</button>
+  </div>
+</div>
 
 <footer class="site-footer">
   <div class="footer-links">
@@ -926,7 +807,6 @@
   </div>
   <p>Powered by <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> &amp; OpenAI. For education only. Not medical advice.</p>
 </footer>
- 
 <script>
   // ── UTM CAPTURE ───────────────────────────────────────────────
   // Capture UTM source from URL (e.g. ?utm_source=instagram) for analytics
@@ -1044,17 +924,18 @@
     const m = msg.toLowerCase();
     if (m.includes('already registered') || m.includes('already exists')) return 'An account with that email already exists. Try logging in instead.';
     if (m.includes('invalid login credentials')) return 'Incorrect email or password.';
-    if (m.includes('email not confirmed')) return 'Please confirm your email first — check your inbox, or resend the confirmation link below.';
+    if (m.includes('email not confirmed')) return 'Please confirm your email first. Check your inbox for the link.';
     if (m.includes('password') && m.includes('character')) return 'Password must be at least 6 characters.';
     if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts. Please wait a moment and try again.';
     if (m.includes('user not found')) return 'No account found with that email.';
-    if (m.includes('failed to fetch') || m === '') return 'Network error — please check your connection and try again.';
+    if (m.includes('jwt')) return 'This reset link is no longer valid. Please ask for a new one.'; // only the new-password form sends a login token
+    if (m.includes('failed to fetch') || m === '') return 'Network error. Please check your connection and try again.';
     return msg || 'Something went wrong. Please try again.';
   }
 
   function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
 
-  // Render markdown to sanitized HTML. Falls back to escaped plain text if libs missing.
+  // Render markdown to sanitized HTML. Falls back to escaped plain text, with its PubMed links, if the libraries are missing.
   function safeRender(md) {
     var text = String(md == null ? '' : md);
     try {
@@ -1064,7 +945,7 @@
     } catch (e) {}
     var d = document.createElement('div');
     d.textContent = text;
-    return d.innerHTML;
+    return d.innerHTML.replace(/\[([^\]]+)\]\((https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/?)\)/g, '<a href="$2">$1</a>');
   }
 
   // The public summary counter only appears once it is large enough to be meaningful.
@@ -1086,7 +967,7 @@
     try { showSearchCount(await sb.rpc('record_search', { p_topic: topic })); } catch (e) {}
   }
 
-  // authMode: 'login' | 'signup' | 'forgot'
+  // authMode: 'login' | 'signup' | 'forgot' | 'recovery' (choose a new password) | 'saved' (it worked, only Done is left)
   let authMode = 'login';
 
   function clearModalError() {
@@ -1105,7 +986,7 @@
   function showModal(mode) {
     document.getElementById('authModal').classList.add('visible');
     switchTab(mode || 'login');
-    setTimeout(() => document.getElementById('authEmail').focus(), 100);
+    setTimeout(() => document.getElementById(mode === 'recovery' ? 'authPassword' : 'authEmail').focus(), 100);
   }
 
   function hideModal() {
@@ -1134,40 +1015,51 @@
     document.getElementById('loginTab').classList.toggle('active', mode === 'login');
     document.getElementById('signupTab').classList.toggle('active', mode === 'signup');
 
+    emailEl.parentElement.hidden = mode === 'recovery';
+    passEl.autocomplete = mode === 'recovery' ? 'new-password' : 'current-password'; // or browsers fill in the old one
+
     if (mode === 'forgot') {
       tabs.style.display = 'none';
       backLink.style.display = 'inline-block';
-      passEl.style.display = 'none';
-      confirmEl.style.display = 'none';
+      passEl.parentElement.hidden = true;
+      confirmEl.parentElement.hidden = true;
       hintEl.style.display = 'none';
       forgotRow.style.display = 'none';
       document.getElementById('modalTitle').textContent = 'Reset your password';
-      document.getElementById('modalSub').textContent = 'We\'ll email you a link to reset it.';
+      document.getElementById('modalSub').textContent = 'We’ll email you a link to reset it.';
       document.getElementById('authSubmitBtn').textContent = 'Send reset link';
       document.getElementById('modalSwitch').innerHTML = '';
       return;
     }
 
-    tabs.style.display = 'flex';
+    tabs.style.display = mode === 'recovery' ? 'none' : 'flex';
     backLink.style.display = 'none';
-    passEl.style.display = 'block';
+    passEl.parentElement.hidden = false;
 
-    if (mode === 'signup') {
-      confirmEl.style.display = 'block';
+    if (mode !== 'login') {
+      confirmEl.parentElement.hidden = false;
       hintEl.style.display = 'block';
       forgotRow.style.display = 'none';
     } else {
-      confirmEl.style.display = 'none';
+      confirmEl.parentElement.hidden = true;
       hintEl.style.display = 'none';
       forgotRow.style.display = 'block';
+    }
+
+    if (mode === 'recovery') {
+      document.getElementById('modalTitle').textContent = 'Choose a new password';
+      document.getElementById('modalSub').textContent = 'You’ll use it the next time you log in.';
+      document.getElementById('authSubmitBtn').textContent = 'Save new password';
+      document.getElementById('modalSwitch').innerHTML = '';
+      return;
     }
 
     document.getElementById('modalTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create account';
     document.getElementById('modalSub').textContent = mode === 'login' ? 'Log in to save your summaries' : 'Sign up free to save summaries';
     document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Log in' : 'Sign up';
     document.getElementById('modalSwitch').innerHTML = mode === 'login'
-      ? 'Don\'t have an account? <a onclick="switchTab(\'signup\')">Sign up free</a>'
-      : 'Already have an account? <a onclick="switchTab(\'login\')">Log in</a>';
+      ? 'Don’t have an account? <button type="button" class="link-btn" onclick="switchTab(\'signup\')">Sign up free</button>'
+      : 'Already have an account? <button type="button" class="link-btn" onclick="switchTab(\'login\')">Log in</button>';
   }
 
   function setModalLoading(isLoading, label) {
@@ -1181,10 +1073,11 @@
     confirmEl.disabled = isLoading;
     document.getElementById('loginTab').disabled = isLoading;
     document.getElementById('signupTab').disabled = isLoading;
-    if (isLoading) btn.textContent = label || 'Loading...';
+    if (isLoading) btn.textContent = label || 'Loading…';
   }
 
   async function handleAuth() {
+    if (authMode === 'saved') { hideModal(); return; }
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
     const emailEl = document.getElementById('authEmail');
@@ -1196,7 +1089,7 @@
     // ── Forgot-password mode ──
     if (authMode === 'forgot') {
       if (!email || !isValidEmail(email)) { emailEl.classList.add('input-error'); showModalError('Please enter a valid email address.'); return; }
-      setModalLoading(true, 'Sending...');
+      setModalLoading(true, 'Sending…');
       try {
         await sb.resetPasswordForEmail(email);
       } catch (e) {}
@@ -1207,15 +1100,42 @@
     }
 
     // ── Client-side validation ──
-    if (!email || !isValidEmail(email)) { emailEl.classList.add('input-error'); showModalError('Please enter a valid email address.'); return; }
+    if (authMode !== 'recovery' && (!email || !isValidEmail(email))) { emailEl.classList.add('input-error'); showModalError('Please enter a valid email address.'); return; }
     if (!password) { passEl.classList.add('input-error'); showModalError('Please enter your password.'); return; }
-    if (authMode === 'signup') {
+    if (authMode !== 'login') {
       if (password.length < 6) { passEl.classList.add('input-error'); showModalError('Password must be at least 6 characters.'); return; }
       const confirm = confirmEl.value;
-      if (password !== confirm) { confirmEl.classList.add('input-error'); showModalError('Passwords don\'t match.'); return; }
+      if (password !== confirm) { confirmEl.classList.add('input-error'); showModalError('Passwords don’t match.'); return; }
     }
 
-    setModalLoading(true, authMode === 'login' ? 'Logging in...' : 'Signing up...');
+    // ── New-password mode (the link in the reset email has already logged them in) ──
+    if (authMode === 'recovery') {
+      const btn = document.getElementById('authSubmitBtn');
+      setModalLoading(true, 'Saving…');
+      let user;
+      try {
+        user = await sb.updateUser(currentSession.access_token, { password });
+      } catch (e) {}
+      setModalLoading(false);
+      btn.textContent = 'Save new password';
+      // Supabase answers with the account only when it saved, so no id means it did not.
+      if (!user || !user.id) {
+        if (user && user.code === 403) { switchTab('forgot'); emailEl.focus(); } // the link's login has run out, so offer a new link
+        else passEl.focus();
+        showModalError(friendlyAuthError(user));
+        return;
+      }
+      authMode = 'saved';
+      passEl.parentElement.hidden = confirmEl.parentElement.hidden = true;
+      document.getElementById('passwordHint').style.display = 'none';
+      document.getElementById('modalTitle').textContent = 'Password changed';
+      btn.textContent = 'Done';
+      btn.focus();
+      showModalError('Your new password is saved, and you’re logged in.', true);
+      return;
+    }
+
+    setModalLoading(true, authMode === 'login' ? 'Logging in…' : 'Signing up…');
 
     let data;
     try {
@@ -1223,7 +1143,7 @@
     } catch (e) {
       setModalLoading(false);
       document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'Log in' : 'Sign up';
-      showModalError('Network error — please check your connection and try again.');
+      showModalError('Network error. Please check your connection and try again.');
       return;
     }
 
@@ -1251,8 +1171,8 @@
     const libLink = document.getElementById('myLibraryLink');
     if (currentUser) {
       const name = (currentUser.email || '').split('@')[0];
-      menu.innerHTML = `<span style="font-size:0.8rem;color:var(--muted)">${name}</span><button class="user-btn" onclick="logout()">Log out</button>`;
-      if (libLink) libLink.style.display = 'inline-block';
+      menu.innerHTML = `<span class="user-name">${escapeHtml(name)}</span><button class="user-btn" onclick="logout()">Log out</button>`;
+      if (libLink) libLink.style.display = '';
     } else {
       menu.innerHTML = `<button class="user-btn" onclick="showModal('login')">Log in</button><button class="user-btn primary" onclick="showModal('signup')">Sign up</button>`;
       if (libLink) libLink.style.display = 'none';
@@ -1268,6 +1188,12 @@
   async function restoreSession() {
     // 1) Check for an auth redirect hash (email confirmation, magic link, or password recovery)
     const hash = window.location.hash;
+    // A reset or confirmation link that expired, was used or was replaced by a newer one brings back an error that does not say which kind it was.
+    if (hash.includes('error_code=')) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      showModal('forgot');
+      showModalError('The link you opened no longer works. Get a new one here, or log in if you were confirming your account.');
+    }
     if (hash && hash.includes('access_token')) {
       const params = new URLSearchParams(hash.slice(1));
       const accessToken = params.get('access_token');
@@ -1282,10 +1208,7 @@
           const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${accessToken}` } });
           const user = await userRes.json();
           persistSession({ access_token: accessToken, refresh_token: refreshToken, expires_at: Date.now() + (expiresIn * 1000), user });
-          if (type === 'recovery') {
-            showModal('login');
-            showModalError('You\'re logged in. You can set a new password anytime from your account.', true);
-          }
+          if (type === 'recovery') showModal('recovery');
         } catch (e) {}
         return;
       }
@@ -1330,11 +1253,11 @@
     const topic = document.getElementById('resultTopic').textContent;
     const summary = currentSummary.trim().replace(/^=+/, '').trim();
     try {
-      btn.textContent = '⏳ Saving...';
+      btn.textContent = 'Saving…';
       await sb.query('saved_summaries', 'POST', { user_id: currentUser.id, topic, summary }, '', true);
-      btn.textContent = '✅ Saved!'; btn.classList.add('saved');
-      setTimeout(() => { btn.textContent = '🔖 Save'; btn.classList.remove('saved'); }, 3000);
-    } catch (e) { btn.textContent = '🔖 Save'; }
+      btn.textContent = 'Saved'; btn.classList.add('saved');
+      setTimeout(() => { btn.textContent = 'Save'; btn.classList.remove('saved'); }, 3000);
+    } catch (e) { btn.textContent = 'Save'; }
   }
 
   // ── MY SUMMARIES LIBRARY ─────────────────────────────────────
@@ -1363,14 +1286,14 @@
   async function loadLibraryItems() {
     const listEl = document.getElementById('libraryList');
     const subEl = document.getElementById('librarySub');
-    listEl.innerHTML = '<div style="text-align:center; padding:2rem 0; color:var(--muted); font-size:0.9rem;">Loading...</div>';
+    listEl.innerHTML = '<p class="library-empty">Loading…</p>';
     try {
       const filter = `?user_id=eq.${currentUser.id}&select=*&order=id.desc`;
       const items = await sb.query('saved_summaries', 'GET', null, filter, true);
       libraryItems = Array.isArray(items) ? items : [];
       renderLibraryList();
     } catch (e) {
-      listEl.innerHTML = '<div class="library-empty"><div class="library-empty-icon">⚠</div>Could not load your summaries. Please try again.</div>';
+      listEl.innerHTML = '<p class="library-empty">Could not load your summaries. Please try again.</p>';
       subEl.textContent = 'Your saved research summaries';
     }
   }
@@ -1380,19 +1303,16 @@
     const subEl = document.getElementById('librarySub');
     if (!libraryItems.length) {
       subEl.textContent = 'Your saved research summaries';
-      listEl.innerHTML = '<div class="library-empty"><div class="library-empty-icon">🔖</div>No saved summaries yet.<br>Click "Save" on any summary to add it here.</div>';
+      listEl.innerHTML = '<p class="library-empty">No saved summaries yet. Choose Save on any summary to add it here.</p>';
       return;
     }
     subEl.textContent = `${libraryItems.length} saved summar${libraryItems.length === 1 ? 'y' : 'ies'}`;
     listEl.innerHTML = libraryItems.map((item, i) => {
       const dateStr = formatLibraryDate(item.created_at);
-      return `<div class="library-item" onclick="openLibraryItem(${i})">
-        <div>
-          <div class="library-item-topic">${escapeHtml(item.topic || 'Untitled')}</div>
-          ${dateStr ? `<div class="library-item-date">Saved ${dateStr}</div>` : ''}
-        </div>
-        <div class="library-item-arrow">→</div>
-      </div>`;
+      return `<button type="button" class="library-item" onclick="openLibraryItem(${i})">
+        <span class="library-item-topic">${escapeHtml(item.topic || 'Untitled')}</span>
+        ${dateStr ? `<span class="library-item-date">Saved ${dateStr}</span>` : ''}
+      </button>`;
     }).join('');
   }
 
@@ -1423,13 +1343,13 @@
     const text = document.getElementById('libraryViewContent').innerText;
     navigator.clipboard.writeText(text).then(() => {
       const btns = document.querySelectorAll('#libraryViewModal .copy-btn');
-      if (btns[0]) { const orig = btns[0].textContent; btns[0].textContent = 'Copied!'; setTimeout(() => btns[0].textContent = orig, 1800); }
+      if (btns[0]) { const orig = btns[0].textContent; btns[0].textContent = 'Copied'; setTimeout(() => btns[0].textContent = orig, 1800); }
     });
   }
 
   async function deleteLibraryItem() {
     if (!currentLibraryItem) return;
-    if (!confirm('Delete this saved summary? This can\'t be undone.')) return;
+    if (!confirm('Delete this saved summary? This can’t be undone.')) return;
     const item = currentLibraryItem;
     try {
       if (item.id != null) {
@@ -1453,23 +1373,24 @@
     if (!email) return;
     if (!isValidEmail(email)) {
       btn.textContent = 'Invalid email';
-      setTimeout(() => { btn.textContent = 'Subscribe →'; }, 2500);
+      setTimeout(() => { btn.textContent = 'Subscribe'; }, 2500);
       return;
     }
     try {
-      btn.textContent = 'Subscribing...'; btn.disabled = true;
+      btn.textContent = 'Subscribing…'; btn.disabled = true;
       await sb.rpc('subscribe', { p_email: email });
-      btn.textContent = '✅ Subscribed!';
+      btn.textContent = 'Subscribed';
       input.value = '';
-      setTimeout(() => { btn.textContent = 'Subscribe →'; btn.disabled = false; }, 3000);
+      setTimeout(() => { btn.textContent = 'Subscribe'; btn.disabled = false; }, 3000);
     } catch (e) {
       btn.textContent = String(e.message || '').toLowerCase().includes('too many') ? 'Too many tries' : 'Try again';
       btn.disabled = false;
-      setTimeout(() => { btn.textContent = 'Subscribe →'; }, 3000);
+      setTimeout(() => { btn.textContent = 'Subscribe'; }, 3000);
     }
   }
 
-  document.getElementById('authModal').addEventListener('click', function(e) { if (e.target === this) hideModal(); });
+  // A reset link works once, so a stray click must not close the new-password form (the Close button and Escape still do).
+  document.getElementById('authModal').addEventListener('click', function(e) { if (e.target === this && authMode !== 'recovery') hideModal(); });
   document.getElementById('guideModal').addEventListener('click', function(e) { if (e.target === this) closeGuide(); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
@@ -1478,9 +1399,18 @@
     else if (document.getElementById('libraryModal').classList.contains('visible')) closeLibrary();
     else if (document.getElementById('authModal').classList.contains('visible')) hideModal();
   });
+  const dialogs = [...document.querySelectorAll('.modal-overlay')];
+  let dialogOpener = null;
+  const dialogWatch = new MutationObserver(() => {
+    const open = dialogs.some(d => d.classList.contains('visible'));
+    if (open && !dialogOpener) dialogOpener = document.activeElement;
+    document.querySelectorAll('.site-header, main, .site-footer').forEach(el => { el.inert = open; });
+    if (!open && dialogOpener) { dialogOpener.focus({ preventScroll: true }); dialogOpener = null; }
+  });
+  dialogs.forEach(d => dialogWatch.observe(d, { attributeFilter: ['class'] }));
   document.getElementById('subscribeEmail').addEventListener('keydown', e => { if (e.key === 'Enter') subscribe(); });
   document.getElementById('guideEmail').addEventListener('keydown', e => { if (e.key === 'Enter') confirmGuide(true); });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('authModal').classList.contains('visible')) handleAuth(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('#authModal input')) handleAuth(); });
   restoreSession();
  
   loadStats();
@@ -1490,7 +1420,7 @@
     const open = document.getElementById('topicsDropdown').classList.toggle('open');
     const btn = document.getElementById('browseTopicsBtn');
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.textContent = open ? 'Hide categories ▴' : 'Browse by category ▾';
+    btn.textContent = open ? 'Hide categories' : 'Browse by category';
   }
   function setTopicFromDropdown(topic) {
     if (document.getElementById('topicsDropdown').classList.contains('open')) toggleTopicsDropdown();
@@ -1502,6 +1432,12 @@
     tab.classList.add('active'); tab.setAttribute('aria-pressed', 'true');
     document.getElementById(tab.getAttribute('aria-controls')).classList.add('active');
   }
+  function focusSearch(e) {
+    if (e) e.preventDefault();
+    document.getElementById('understand').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('topicInput').focus({ preventScroll: true });
+  }
+ 
   // ── MAIN SEARCH ───────────────────────────────────────────────
   const API_BASE = 'https://api.medsumai.com';
   const WEBHOOK_URL = API_BASE + '/summarize';
@@ -1509,7 +1445,13 @@
   (function () {
     const sel = document.getElementById('levelSelect');
     try { const saved = localStorage.getItem('msai_level'); if (saved && sel.querySelector('option[value="' + saved + '"]')) sel.value = saved; } catch (e) {}
-    sel.addEventListener('change', () => { try { localStorage.setItem('msai_level', sel.value); } catch (e) {} });
+    const showExample = () => {
+      document.querySelectorAll('[data-level-text]').forEach(p => { p.hidden = p.dataset.levelText !== sel.value; });
+      document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === sel.value)));
+    };
+    sel.addEventListener('change', () => { showExample(); try { localStorage.setItem('msai_level', sel.value); } catch (e) {} });
+    document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { sel.value = b.dataset.level; sel.dispatchEvent(new Event('change')); }));
+    showExample();
   })();
   let currentSummary = '';
  
@@ -1522,21 +1464,22 @@
     document.getElementById('chatBox').classList.remove('visible');
     document.getElementById('cardsBox').classList.remove('visible');
     document.getElementById('searchBtn').disabled = true;
-    document.getElementById('searchBtn').textContent = 'Searching...';
+    document.getElementById('searchBtn').textContent = 'Searching…';
     ['step1','step2','step3','step4'].forEach(id => { document.getElementById(id).className = 'loading-step'; });
-    document.getElementById('step1').textContent = '⟳ Searching PubMed';
-    document.getElementById('step2').textContent = '⟳ Reading abstracts';
-    document.getElementById('step3').textContent = '⟳ Writing your summary';
+    document.getElementById('step1').textContent = 'Searching PubMed';
+    document.getElementById('step2').textContent = 'Reading abstracts';
+    document.getElementById('step3').textContent = 'Writing your summary';
     document.getElementById('step1').className = 'loading-step active';
+    document.getElementById('loading').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   // Real progress: the Worker streams one JSON line per stage.
   function setStep(n, state) { document.getElementById('step' + n).className = 'loading-step ' + state; }
   function onStage(e) {
-    if (e.stage === 'search' && e.paper) document.getElementById('step1').textContent = '⟳ Looking up that paper on PubMed';
+    if (e.stage === 'search' && e.paper) document.getElementById('step1').textContent = 'Looking up that paper on PubMed';
     if (e.stage === 'abstracts') {
       setStep(1, 'done');
-      document.getElementById('step2').textContent = '✓ Found ' + e.count + ' abstract' + (e.count === 1 ? '' : 's');
+      document.getElementById('step2').textContent = 'Found ' + e.count + ' abstract' + (e.count === 1 ? '' : 's');
       setStep(2, 'done');
       setStep(3, 'active');
     }
@@ -1564,7 +1507,7 @@
   function hideLoading() {
     document.getElementById('loading').classList.remove('visible');
     document.getElementById('searchBtn').disabled = false;
-    document.getElementById('searchBtn').textContent = 'Explain it →';
+    document.getElementById('searchBtn').textContent = 'Explain it';
   }
  
   // Build an Error from a failed API response, keeping the server's user-facing message if it sent one.
@@ -1584,7 +1527,7 @@
   }
 
   // ── RESULT DASHBOARD ──────────────────────────────────────────
-  // The Worker always writes the same five Markdown sections. Split them and lay them out as cards.
+  // The Worker always writes the same five Markdown sections. Split them: the writing goes on one page, its sources on the facing one.
   // Anything unexpected falls back to the plain Markdown render, so no content is ever dropped.
   const RS_SECTIONS = { 'in plain english': 'plain', 'key findings': 'findings', 'how strong is the evidence?': 'evidence', 'limitations and caveats': 'limits', 'sources': 'sources' };
   const RS_TITLES = { plain: 'The big picture', findings: 'Key findings', evidence: 'How strong is the evidence?', limits: 'Limitations and uncertainties', sources: 'Evidence and sources' };
@@ -1642,24 +1585,19 @@
     if (/is$/.test(t)) return t.slice(0, -2) + 'es';
     return t + 's';
   }
-  function rsTypeClass(type) {
-    const t = type.toLowerCase();
-    if (t === 'meta-analysis' || t === 'systematic review') return 'pooled';
-    if (t === 'randomized controlled trial' || t === 'clinical trial') return 'trial';
-    return '';
-  }
   function buildSourceCard(p) {
     const li = rsEl('li', 'src-card');
+    li.dataset.src = p.n;
     li.appendChild(rsEl('span', 'src-num', String(p.n)));
     const main = rsEl('div', 'src-main');
     main.appendChild(rsEl('div', 'src-title', p.title));
     const meta = rsEl('div', 'src-meta');
-    if (p.type) meta.appendChild(rsEl('span', 'src-type ' + rsTypeClass(p.type), p.type));
-    if (p.venue) meta.appendChild(rsEl('span', '', p.venue));
+    if (p.type) { const t = rsEl('span', 'src-type', p.type); t.prepend(evMark(p.type)); meta.appendChild(t); }
+    if (p.venue) meta.appendChild(rsEl('span', 'src-venue', p.venue));
     if (p.url) {
-      const a = rsEl('a', 'src-link', 'View original PubMed article ↗');
+      const a = rsEl('a', 'src-link', 'View on PubMed');
       a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.setAttribute('aria-label', 'View original PubMed article: ' + p.title);
+      a.setAttribute('aria-label', 'View on PubMed: ' + p.title);
       meta.appendChild(a);
     }
     main.appendChild(meta); li.appendChild(main);
@@ -1672,7 +1610,8 @@
       const p = byUrl.get(a.getAttribute('href'));
       const id = a.textContent.match(/^PMID (\d+)$/);
       if (!p || !id) return;
-      a.className = 'rs-cite';
+      a.className = 'rs-cite cite';
+      a.dataset.src = p.n;
       a.textContent = p.n;
       a.title = 'PMID ' + id[1] + ': ' + p.title;
       a.setAttribute('aria-label', 'Source ' + p.n + ', PMID ' + id[1]);
@@ -1680,62 +1619,61 @@
   }
   function buildEmptyState(kind, message) {
     const box = rsEl('div', 'rs-empty');
-    box.appendChild(rsEl('div', 'rs-empty-icon', '🔍'));
-    box.appendChild(rsEl('h3', '', kind.toLowerCase() === 'paper not found' ? "We couldn't find that paper" : "We couldn't find studies for that"));
-    const isPaper = kind.toLowerCase() === 'paper not found';
+    const isPaper = kind.toLowerCase() !== 'no studies found';
+    box.appendChild(rsEl('h3', '', { 'no studies found': 'We couldn’t find studies for that', 'paper not found': 'We couldn’t find that paper', 'no abstract available': 'We couldn’t summarize that paper' }[kind.toLowerCase()]));
     // Keep the Worker's own first sentence (it names what was searched); the tips below replace the rest.
     const first = String(message).trim().split(/(?<=\.)\s+/)[0];
     const p = rsEl('p'); p.innerHTML = safeRender(first).replace(/^<p>|<\/p>\s*$/g, ''); box.appendChild(p);
     const tips = rsEl('ul');
     (isPaper
-      ? ['Check the PMID, DOI or link for typos', 'Search the paper\'s topic instead of pasting the paper']
-      : ['Check the spelling or try a more specific medical term', 'Try a broader topic (for example "migraine" instead of a drug name)', 'Paste a PubMed link or PMID to summarize one specific paper']
+      ? ['Check the PMID, DOI or link for typos', 'Search the paper’s topic instead of pasting the paper']
+      : ['Check the spelling or try a more specific medical term', 'Try a broader topic (for example “migraine” instead of a drug name)', 'Paste a PubMed link or PMID to summarize one specific paper']
     ).forEach(t => tips.appendChild(rsEl('li', '', t)));
     box.appendChild(tips);
-    const link = rsEl('a', 'src-link', 'Or browse curated topics →'); link.href = '/topics/'; link.style.marginLeft = '0';
+    const link = rsEl('a', 'src-link', 'Or browse topics ready to read'); link.href = '/topics/';
     box.appendChild(rsEl('div')).appendChild(link);
     return box;
   }
   // Returns 'dashboard', 'flat' or 'empty' so the caller can decide which extras (chat, flashcards) to show.
   function renderResult(md) {
     const host = document.getElementById('resultContent');
-    host.textContent = '';
-    const emptyM = String(md).match(/^\s*##\s+(No studies found|Paper not found)\s*\n([\s\S]*)$/i);
+    host.textContent = ''; host.classList.remove('facing');
+    const emptyM = String(md).match(/^\s*##\s+(No studies found|Paper not found|No abstract available)\s*\n([\s\S]*)$/i);
     if (emptyM) { host.appendChild(buildEmptyState(emptyM[1], emptyM[2])); return 'empty'; }
     const parsed = splitSummary(md);
-    if (!parsed.known || parsed.unknown) { host.innerHTML = safeRender(md); return 'flat'; }
+    if (!parsed.known || parsed.unknown) { host.appendChild(rsBody(md)); return 'flat'; }
     const S = parsed.sections;
     const text = k => (S[k] || []).join('\n').trim();
     const src = S.sources ? parseSources(S.sources.join('\n')) : { papers: [], note: '' };
 
+    const page = host.appendChild(rsEl('div'));
     if (src.papers.length) {
+      host.classList.add('facing'); page.className = 'translation';
       const meta = rsEl('div', 'rs-meta');
       meta.appendChild(rsEl('span', 'rs-chip src', src.papers.length + ' PubMed abstract' + (src.papers.length === 1 ? '' : 's')));
       const counts = {};
       src.papers.forEach(p => { if (p.type) counts[p.type] = (counts[p.type] || 0) + 1; });
-      Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([t, n]) => meta.appendChild(rsEl('span', 'rs-chip', n + ' ' + rsPlural(t, n))));
+      Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([t, n]) => { const c = rsEl('span', 'rs-chip', n + ' ' + rsPlural(t, n)); c.prepend(evMark(t)); meta.appendChild(c); });
       meta.appendChild(rsEl('span', 'rs-chip', 'Abstracts only, not full papers'));
-      host.appendChild(meta);
+      page.appendChild(meta);
     }
-    if (parsed.pre) { const n = rsEl('div', 'rs-notice'); n.innerHTML = safeRender(parsed.pre).replace(/^<p>|<\/p>\s*$/g, ''); host.appendChild(n); }
-    if (text('plain')) host.appendChild(rsCard('plain', rsBody(text('plain'))));
-    if (text('findings')) host.appendChild(rsCard('findings', rsBody(text('findings'))));
-
-    const grid = rsEl('div', 'rs-grid');
+    if (parsed.pre) { const n = rsEl('div', 'rs-notice'); n.innerHTML = safeRender(parsed.pre).replace(/^<p>|<\/p>\s*$/g, ''); page.appendChild(n); }
+    if (text('plain')) page.appendChild(rsCard('plain', rsBody(text('plain'))));
+    if (text('findings')) page.appendChild(rsCard('findings', rsBody(text('findings'))));
     if (text('evidence') || src.note) {
       const body = text('evidence') ? rsBody(text('evidence')) : rsEl('div', 'rs-body');
-      if (src.note) body.appendChild(rsEl('div', 'rs-evidence-note', src.note + ' This is worked out from PubMed\'s own study-type labels, not by the AI.'));
-      grid.appendChild(rsCard('evidence', body));
+      if (src.note) body.appendChild(rsEl('p', 'rs-evidence-note', src.note + ' This is worked out from PubMed’s own study-type labels, not by the AI.'));
+      page.appendChild(rsCard('evidence', body));
     }
-    if (text('limits')) grid.appendChild(rsCard('limits', rsBody(text('limits'))));
-    if (grid.children.length) host.appendChild(grid);
+    if (text('limits')) page.appendChild(rsCard('limits', rsBody(text('limits'))));
 
     if (src.papers.length) {
-      const list = rsEl('ol', 'rs-sources-list');
+      const list = rsEl('ol', 'sources');
       src.papers.forEach(p => list.appendChild(buildSourceCard(p)));
-      host.appendChild(rsCard('sources', list));
+      const panel = rsCard('sources', list); panel.classList.add('sources-panel');
+      host.appendChild(rsEl('div', 'original')).appendChild(panel);
     } else if (text('sources')) {
-      host.appendChild(rsCard('sources', rsBody(text('sources'))));
+      page.appendChild(rsCard('sources', rsBody(text('sources'))));
     }
     rsNumberCitations(host, src.papers);
     return 'dashboard';
@@ -1746,15 +1684,17 @@
     const eb = document.getElementById('errorBox');
     const msg = friendlyRequestError(err);
     const limited = /Server error: 429/.test(String((err && err.message) || '')) || /too many|daily limit/i.test(msg);
-    eb.textContent = '⚠ ' + msg;
+    eb.textContent = msg;
     const hint = rsEl('span', 'err-hint');
-    hint.appendChild(document.createTextNode((limited ? 'Waiting a minute usually clears this. ' : 'Check your connection and try again. ') + 'Curated topic summaries load instantly and never use the summarizer: '));
+    hint.appendChild(document.createTextNode((limited ? 'Waiting a minute usually clears this. ' : 'Check your connection and try again. ') + 'Topic pages are already written and never use the summarizer: '));
     const a = rsEl('a', '', 'browse topics'); a.href = '/topics/';
     hint.appendChild(a); hint.appendChild(document.createTextNode('.'));
     eb.appendChild(hint);
     eb.classList.add('visible');
   }
 
+  // The same inputs the Worker treats as one paper (parseInput in worker/src/pubmed.js).
+  const PASTED_PAPER = /^(\S*(pubmed|doi\.org)\S*|(doi:\s*)?10\.\d{4,9}\/\S+|(pmid:?\s*)?\d{1,9})$/i;
   async function search() {
     const topic = document.getElementById('topicInput').value.trim();
     if (!topic) { document.getElementById('topicInput').focus(); return; }
@@ -1773,10 +1713,16 @@
       trackSearch(topic);
       hideLoading();
       currentSummary = html;
-      document.getElementById('resultTopic').textContent = topic;
+      // Capitalise an ordinary first word, but leave names like mRNA, eGFR and p53 as typed.
+      document.getElementById('resultTopic').textContent = topic.replace(/^[a-z](?!\S*[A-Z\d])/, c => c.toUpperCase());
       // Strip leading = then convert markdown to HTML and sanitize before inserting
       const cleaned = html.trim().replace(/^=+/, '').trim();
       const kind = renderResult(cleaned);
+      // A pasted link, PMID or DOI makes a poor heading, so show the paper's own title.
+      const titles = document.querySelectorAll('#resultContent .src-title'), heading = document.getElementById('resultTopic');
+      const isPaper = titles.length === 1 && PASTED_PAPER.test(topic);
+      if (isPaper) heading.textContent = titles[0].textContent.replace(/\.$/, '');
+      heading.classList.toggle('is-paper', isPaper);
       document.getElementById('resultBox').classList.add('visible');
       document.getElementById('chatBox').classList.add('visible');
       resetCards();
@@ -1852,7 +1798,7 @@
     if (!question || !currentSummary) return;
     input.value = '';
     addChatMsg(question, 'user');
-    const typing = addChatMsg('Thinking...', 'ai typing');
+    const typing = addChatMsg('Thinking…', 'ai typing');
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 60000);
@@ -1915,10 +1861,11 @@
     currentCards.forEach(c => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'flashcard';
-      const q = document.createElement('div'); q.className = 'fc-q'; q.textContent = c.front;
-      const a = document.createElement('div'); a.className = 'fc-a'; a.textContent = c.back;
+      const q = document.createElement('span'); q.className = 'fc-q'; q.textContent = c.front;
+      const a = document.createElement('span'); a.className = 'fc-a'; a.textContent = c.back;
       b.append(q, a);
-      b.addEventListener('click', () => { b.classList.toggle('open'); });
+      b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', () => { b.setAttribute('aria-expanded', String(b.classList.toggle('open'))); });
       list.appendChild(b);
     });
     list.classList.add('visible');
@@ -1927,7 +1874,7 @@
   async function makeCards() {
     if (!currentSummary) return;
     const btn = document.getElementById('cardsBtn');
-    btn.disabled = true; btn.textContent = 'Making flashcards...';
+    btn.disabled = true; btn.textContent = 'Making flashcards…';
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 60000);
@@ -1966,7 +1913,7 @@
     const text = document.getElementById('resultContent').innerText;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.querySelector('.copy-btn');
-      btn.textContent = 'Copied!';
+      btn.textContent = 'Copied';
       setTimeout(() => btn.textContent = 'Copy', 2000);
     });
   }
@@ -2005,50 +1952,14 @@
 
   // ── FAQ ACCORDION ────────────────────────────────────────────
   function toggleFaq(btn) {
-    const item = btn.closest('.faq-item');
-    const answer = item.querySelector('.faq-answer');
-    const isOpen = item.classList.contains('open');
-    // close any other open items for a clean single-open accordion
-    document.querySelectorAll('.faq-item.open').forEach(el => {
-      if (el !== item) {
-        el.classList.remove('open');
-        el.querySelector('.faq-answer').style.maxHeight = null;
-      }
-    });
-    if (isOpen) {
-      item.classList.remove('open');
-      answer.style.maxHeight = null;
-    } else {
-      item.classList.add('open');
-      answer.style.maxHeight = answer.scrollHeight + 'px';
-    }
-    syncFaqAria();
-  }
-  function syncFaqAria() {
-    document.querySelectorAll('.faq-item').forEach(el => {
-      const q = el.querySelector('.faq-question');
-      if (q) q.setAttribute('aria-expanded', el.classList.contains('open') ? 'true' : 'false');
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('.faq-question').forEach(q => {
+      const on = open && q === btn;
+      q.setAttribute('aria-expanded', String(on));
+      q.parentElement.nextElementSibling.hidden = !on;
     });
   }
-  syncFaqAria();
- 
-  // ── FRAMER ANIMATIONS ──────────────────────────────────────────
- 
-  // Hero orbit - CSS handles rotation now
- 
-  // Shop card stagger-in
-  (function() {
-    const cards = document.querySelectorAll('.shop-card');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add('in'), i * 100);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    cards.forEach(c => observer.observe(c));
-  })();
+  document.querySelectorAll('.faq-answer').forEach(a => { a.hidden = true; });
 
 </script>
 </body>

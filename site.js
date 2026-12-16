@@ -1,4 +1,5 @@
-/* MedSumAI shared behaviour: light/dark theme. Load in <head> (no defer) so the saved theme is applied before first paint.
+/* MedSumAI shared behaviour: light/dark theme, evidence marks, and the link between a claim and its source.
+   Load in <head> (no defer) so the saved theme is applied before first paint.
    Every page uses the same storage key ('theme'), so a choice made on one page carries to all of them. */
 (function () {
   var KEY = 'theme';
@@ -17,7 +18,6 @@
     var dark = root.getAttribute('data-theme') === 'dark';
     var buttons = document.querySelectorAll('.theme-toggle');
     for (var i = 0; i < buttons.length; i++) {
-      buttons[i].textContent = dark ? '☀️' : '🌙';
       buttons[i].setAttribute('aria-pressed', dark ? 'true' : 'false');
     }
   }
@@ -38,4 +38,34 @@
     }
     paint();
   });
+
+  // The shape a forest plot gives a kind of study (.ev in site.css; EVIDENCE in tools/build_topics.py is the same list).
+  // It gets PubMed's labels on the home page and the AI's own wording on Compare, so it matches on words.
+  window.evMark = function (type) {
+    var t = String(type || '').toLowerCase(), mark = document.createElement('span');
+    mark.className = 'ev ev-' + (/meta-analy|systematic review/.test(t) ? 'pooled'
+      : /review/.test(t) ? 'other'
+      : /observational|cohort|case.control|cross.sectional/.test(t) ? 'observational'
+      : /randomi[sz]ed|\brct\b|clinical trial|controlled trial/.test(t) ? 'trial' : 'other');
+    mark.setAttribute('aria-hidden', 'true');
+    return mark;
+  };
+
+  // Claims and sources share a data-src number inside a [data-trace] block. Point at, focus or tap one and both light up.
+  // data-trace="keep" leaves the last pair lit (the home page example starts with one).
+  function trace(e) {
+    var hit = e.type !== 'focusout' && e.target.closest ? e.target.closest('[data-src]') : null;
+    var scope = hit && hit.closest('[data-trace]');
+    document.querySelectorAll('[data-trace]').forEach(function (block) {
+      if (block !== scope && block.getAttribute('data-trace') === 'keep') return;
+      block.querySelectorAll('.lit').forEach(function (el) { el.classList.remove('lit'); });
+    });
+    if (!scope) return;
+    scope.querySelectorAll('[data-src="' + hit.getAttribute('data-src') + '"]').forEach(function (el) {
+      el.classList.add('lit');
+      var panel = el !== hit && el.closest('.sources-panel');
+      if (panel && panel.scrollHeight > panel.clientHeight) panel.scrollTo({ top: el.offsetTop - panel.clientHeight / 3 });
+    });
+  }
+  ['pointerover', 'focusin', 'focusout'].forEach(function (type) { document.addEventListener(type, trace); });
 })();

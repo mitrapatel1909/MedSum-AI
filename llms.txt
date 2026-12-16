@@ -11,6 +11,7 @@ MedSumAI is a free educational tool that helps students understand published med
 3. Returns a plain-English summary with inline citations linking back to PubMed
 4. Includes an evidence snapshot describing the study types and consistency found in the retrieved abstracts
 5. Offers exportable Anki-style flashcards for study
+6. Compares 2 to 5 papers the reader picks: study type, population, methods, key finding and limitations side by side, where the papers agree and differ, and the abstract sentences behind each point
 
 MedSumAI restricts citations to articles retrieved from PubMed and links them to their original records. Citation links are not a guarantee that every cited article supports the associated claim.
 
@@ -36,10 +37,11 @@ Free. No account required.
 
 - Homepage: https://medsumai.com/
 - Topic library: https://medsumai.com/topics/
+- Compare papers: https://medsumai.com/compare
 - Methodology: https://medsumai.com/methodology.html
 - Privacy policy: https://medsumai.com/privacy.html
 - PubMed (source database): https://pubmed.ncbi.nlm.nih.gov/
 
 ## Contact
 
-Built by Mitra Patel. For questions or feedback, use the feedback button on the site.
+Built by Mitra Patel. For questions or feedback, open an issue on GitHub: https://github.com/mitrapatel1909/MedSum-AI

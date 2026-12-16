@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="theme-color" content="#2d6a4f"/>
+  <meta name="theme-color" content="#1f5540"/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link rel="icon" href="/favicon.ico" sizes="32x32"/>
-  <title>Compare Research — MedSumAI</title>
-  <meta name="description" content="Compare 2–5 PubMed papers side-by-side. See study design, population, methods, findings, and research gaps in one structured table."/>
+  <title>Compare Research Papers: MedSumAI</title>
+  <meta name="description" content="Compare 2 to 5 PubMed papers side by side. See study design, population, methods, findings, and research gaps in one structured table."/>
   <link rel="canonical" href="https://medsumai.com/compare"/>
   <meta property="og:type" content="website"/>
-  <meta property="og:title" content="Compare Research — MedSumAI"/>
-  <meta property="og:description" content="Compare 2–5 PubMed papers side-by-side. Study design, population, methods, findings, and research gaps."/>
+  <meta property="og:title" content="Compare Research Papers: MedSumAI"/>
+  <meta property="og:description" content="Compare 2 to 5 PubMed papers side by side. Study design, population, methods, findings, and research gaps."/>
   <meta property="og:url" content="https://medsumai.com/compare"/>
   <meta property="og:site_name" content="MedSumAI"/>
   <meta property="og:image" content="https://medsumai.com/og-image.png"/>
@@ -19,261 +19,282 @@
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Compare Research — MedSumAI",
+    "name": "Compare Research Papers: MedSumAI",
     "url": "https://medsumai.com/compare",
-    "description": "Compare 2–5 PubMed papers side-by-side with structured extraction and research gap analysis.",
+    "description": "Compare 2 to 5 PubMed papers side by side with structured extraction and research gap analysis.",
     "isPartOf": {"@type": "WebSite", "name": "MedSumAI", "url": "https://medsumai.com"}
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=STIX+Two+Text:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/site.css"/>
   <script src="/site.js"></script>
   <style>
-    .page-wrap { max-width: 900px; }
     .hidden { display: none !important; }
-    /* programmatic focus targets (moved to after a step changes) shouldn't draw a ring around a whole section */
-    #step2, #step3, #searchResultLabel, #errorBox { scroll-margin-top: 5.5rem; }
-    #step3:focus, #searchResultLabel:focus { outline: none !important; }
+    /* Keyboard focus must not land behind the selection bar. */
+    html { scroll-padding-bottom: 8.5rem; }
+    /* Focus moves to these after a step changes; a ring around a whole section would say nothing. */
+    #step3:focus, #searchResultLabel:focus { outline: none; }
+    #searchResultLabel { scroll-margin-top: var(--space-xl); }
 
-    /* ── Step indicator ── */
-    .steps { display: flex; align-items: center; list-style: none; margin-bottom: 2rem; }
-    .step-item { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
-    .step-item:last-child { flex: 0 0 auto; }
-    .step-item:not(:last-child)::after { content: ''; flex: 1; height: 1px; background: var(--border); margin: 0 0.6rem; }
-    .step-num { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-family: var(--font-mono); color: var(--muted); flex-shrink: 0; transition: all 0.3s; }
-    .step-num.active { border-color: var(--accent); color: var(--ink); background: var(--accent-light); }
-    .step-num.done { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-    .step-label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; transition: color 0.3s; }
-    .step-label.active { color: var(--ink); font-weight: 500; }
+    /* ── Where you are: three steps, on the cover ── */
+    .steps { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); list-style: none; }
+    .step-item { display: flex; align-items: center; gap: var(--space-xs); }
+    .step-num { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--field-control); border-radius: var(--radius-sm); color: var(--on-field-muted); font-size: var(--text-sm); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+    .step-num.active { border-color: var(--on-field-muted); background: var(--on-field-muted); color: var(--field); }
+    .step-label { color: var(--on-field-muted); }
+    .step-label.active { color: var(--on-field); font-weight: 600; }
+    #step1 { margin-top: var(--space-xl); }
+    .compare-cover { padding-bottom: var(--space-xl); }
+    #errorBox { margin: var(--space-xl) var(--edge) 0; }
 
-    /* ── Search ── */
-    .input-row { display: flex; gap: 0.75rem; }
-    .input-row input { flex: 1; min-width: 0; padding: 0.85rem 1.2rem; font-family: inherit; font-size: 1rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); transition: border-color 0.2s; }
-    .input-row input:focus { border-color: var(--accent); }
-    .input-row input::placeholder { color: var(--muted); opacity: 0.7; }
-    .pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 1rem; }
-    .pills-label { font-size: 0.8rem; color: var(--muted); }
-    .pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .pill { font-family: inherit; font-size: 0.78rem; padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); background: transparent; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
-    .pill:hover { border-color: var(--accent); color: var(--accent); }
-    .search-note { margin-top: 1.1rem; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
-    #errorBox { margin-bottom: 1.5rem; }
+    /* ── Before a search: what each paper is asked, with one real paper answering ── */
+    main:not(:has(#step1.hidden)) > .questions { display: block; }
+    .questions { display: none; }
+    .questions-head .translation, .questions-head .original { padding-block: var(--space-2xl) var(--space-lg); }
+    .q-rows { padding-inline: var(--edge); background: var(--facing-edge); }
+    .q-rows > div { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); }
+    .q-rows dt { padding: var(--space-md) var(--spine) var(--space-md) 0; border-top: 1px solid var(--border); }
+    .q-rows dt b { display: block; font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+    .q-rows dt span { color: var(--muted); }
+    .q-rows dd { padding: var(--space-md) 0 var(--space-md) var(--spine); border-top: 1px solid var(--border); background: var(--original); font-family: var(--font-serif); }
+    .q-rows dt.lit, .q-rows dd.lit { background: var(--mark); color: var(--on-mark); }
+    .q-rows dt.lit { margin-left: calc(-1 * var(--space-sm)); padding-left: var(--space-sm); }
+    .q-rows dt.lit span { color: inherit; }
+    .q-foot .translation, .q-foot .original { padding-block: var(--space-lg) var(--space-3xl); }
+    .q-foot p { max-width: 36em; }
 
-    /* ── Paper list (step 2) ── */
-    .select-help { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin: -0.3rem 0 1.1rem; }
-    .paper-list { display: flex; flex-direction: column; gap: 0.7rem; }
-    .paper-item { position: relative; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--card); transition: border-color 0.15s, background 0.15s; }
-    .paper-item:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--card)); }
-    .paper-item.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--card)); }
-    .paper-item.nudge { animation: nudge 0.3s; }
+    /* ── Step 2: pick papers ── */
+    .pick { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); }
+    .pick > * { padding-block: var(--space-2xl); }
+    .pick h2 { font-size: var(--text-2xl); overflow-wrap: anywhere; }
+    .select-help { margin: var(--space-sm) 0 var(--space-lg); color: var(--muted); }
+    .pick .ev-key { flex-direction: column; color: var(--muted); }
+    .pick .ev-key .ev { color: var(--accent); }
+    .paper-list { display: grid; gap: var(--space-xs); margin: calc(-1 * var(--space-md)) 0 0 calc(-1 * var(--space-md)); }
+    .paper-item { padding: var(--space-md); border: 1px solid transparent; border-radius: var(--radius); transition: background-color var(--dur-micro) var(--ease); }
+    .paper-item:hover { border-color: var(--border); }
+    .paper-item.selected { border-color: var(--accent); background: var(--bg); }
+    .paper-item.nudge { animation: nudge var(--dur-short) var(--ease); }
     @keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     /* The label is the click target for the checkbox and the paper text. The PubMed link is its sibling, never inside it. */
-    .paper-pick { display: flex; gap: 0.9rem; align-items: flex-start; padding: 1rem 1.15rem; cursor: pointer; user-select: none; }
-    .paper-pick.has-link { padding-bottom: 0.1rem; }
-    .paper-check { width: 20px; height: 20px; border: 1.5px solid var(--border); border-radius: 5px; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; transition: all 0.15s; }
-    .paper-item.selected .paper-check { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-    .paper-cb:focus-visible + .paper-check { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .paper-info { flex: 1; min-width: 0; }
-    .paper-title { display: block; font-size: 0.92rem; font-weight: 500; color: var(--ink); margin-bottom: 0.35rem; line-height: 1.4; }
-    .paper-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
-    .paper-year { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
-    .paper-journal { font-size: 0.75rem; color: var(--muted); max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .paper-snippet { font-size: 0.8rem; color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    /* Lines up with the paper text (card padding + checkbox + gap); the padding makes the target at least 24px tall. */
-    .paper-link { display: block; width: fit-content; margin: 0 1.15rem 0.7rem calc(1.15rem + 20px + 0.9rem); padding: 0.3rem 0; font-size: 0.75rem; line-height: 1.4; color: var(--accent); text-decoration: none; }
-    .paper-link:hover { text-decoration: underline; }
+    .paper-pick { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-md); cursor: pointer; }
+    .paper-check { width: 24px; height: 24px; border: 1px solid var(--control); border-radius: var(--radius-sm); background: var(--bg); }
+    .paper-item.selected .paper-check { border-color: var(--accent); background: var(--accent); }
+    .paper-item.selected .paper-check::after { content: ''; display: block; width: 7px; height: 13px; margin: var(--space-3xs) auto 0; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .paper-cb:focus-visible + .paper-check { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .paper-title, .paper-journal, .paper-snippet { font-family: var(--font-serif); }
+    .paper-title { display: block; font-size: 1.1875rem; font-weight: 500; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
+    .paper-year { font-variant-numeric: tabular-nums; }
+    .paper-journal { max-width: 22rem; overflow: hidden; font-style: italic; text-overflow: ellipsis; white-space: nowrap; }
+    .paper-snippet { display: -webkit-box; margin-top: var(--space-xs); overflow: hidden; color: var(--muted); font-size: 1rem; line-height: 1.5; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .paper-link { margin-left: calc(var(--space-lg) + var(--space-md)); font-size: var(--text-sm); }
 
-    .selection-bar { position: sticky; bottom: 0.75rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap; margin-top: 1.25rem; padding: 0.8rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 28px color-mix(in srgb, #000 12%, transparent); }
-    .selection-status { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; min-width: 0; }
-    .selection-hint { font-size: 0.84rem; color: var(--muted); }
-    .selection-hint.warn { color: var(--warn); font-weight: 500; }
-    .link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 0.8rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
-    .link-btn:hover { color: var(--accent); }
-    .selection-actions { display: flex; gap: 0.6rem; }
+    .selection-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-lg); padding: var(--space-sm) var(--edge); border-top: 1px solid var(--border); background: var(--bg); }
+    .selection-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-md); min-width: 0; }
+    .sel-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .selection-hint { color: var(--muted); }
+    .selection-hint.warn { color: var(--warn); }
+    .selection-status .link-btn { min-height: 44px; }
+    .selection-actions { display: flex; gap: var(--space-xs); }
 
     /* ── Loading ── */
-    .loading-text { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-bottom: 1.1rem; }
-    .sk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.2rem; margin-top: 1.25rem; }
+    .loading-band { padding: var(--space-2xl) var(--edge) var(--space-3xl); }
+    .loading-text { margin-bottom: var(--space-lg); font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; }
+    .sk-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+    .sk-cols > div { padding: var(--space-lg); background: var(--original); }
 
-    /* ── Results (step 3) ── */
-    .result-section { animation: fadeUp 0.4s ease; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .card-flush { padding: 0; overflow: hidden; }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; flex-wrap: wrap; padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border); }
-    .card-head-plain { padding: 0 0 1rem; margin-bottom: 1.1rem; }
-    .section-title { font-family: var(--font-serif); font-weight: 400; font-size: 1.2rem; letter-spacing: -0.01em; color: var(--ink); display: flex; align-items: center; gap: 0.6rem; }
-    .section-title::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .design-note { margin: 1rem 1.5rem 0; }
-    .scroll-hint { margin: 0.8rem 1.5rem 0; font-size: 0.76rem; color: var(--muted); }
+    /* ── Step 3: the papers side by side ── */
+    .design-note { margin: 0 var(--edge) var(--space-md); }
+    .scroll-hint { padding: 0 var(--edge) var(--space-xs); color: var(--muted); font-size: var(--text-sm); }
+    .table-wrapper { max-height: min(84vh, 900px); margin: 0 var(--edge); overflow: auto; }
+    #compTable th, #compTable td { min-width: 16rem; line-height: 1.5; }
+    #compTable .paper { width: 40rem; }   /* the same wish for every paper, so the columns come out equal */
+    #compTable th:first-child { position: sticky; left: 0; z-index: 1; min-width: 9rem; width: 9rem; background: var(--bg); }
+    #compTable thead th { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--border); }
+    #compTable thead th:first-child { z-index: 3; }
+    #compTable tbody tr:first-child > * { border-top: 0; }
+    .col-num { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 600; color: var(--accent); }
+    .col-title { display: -webkit-box; margin-top: var(--space-2xs); overflow: hidden; font-size: var(--text-md); line-height: 1.35; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+    .col-meta { margin-top: var(--space-2xs); color: var(--muted); font-size: var(--text-sm); font-weight: 400; font-style: italic; }
+    .col-meta span { display: block; font-style: normal; }
+    .col-link { display: inline-flex; align-items: center; min-height: 28px; font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 400; }
+    #compTable .src-type, .comp-card .src-type { font-family: var(--font-sans); }
+    @media (max-height: 760px) {   /* small laptops: the pinned titles leave more room for the rows */
+      .table-wrapper { max-height: 90vh; }
+      #compTable thead th { padding-block: var(--space-md); }
+      .col-title { -webkit-line-clamp: 4; }
+    }
+    @media (max-height: 540px) { .table-wrapper { max-height: none; } }   /* a phone on its side: the titles scroll away with the page */
+    .differs-tag { display: block; color: var(--warn); font-size: var(--text-sm); font-weight: 600; }
+    /* Phones get one page per paper: a five-column table cannot be read at 390px. */
+    .comp-cards { display: none; }
+    .comp-card { padding: var(--space-lg) var(--gutter); background: var(--original); font-family: var(--font-serif); overflow-wrap: anywhere; }
+    .comp-card + .comp-card { margin-top: var(--space-xs); }
+    .comp-card h3 { margin-top: var(--space-2xs); font-weight: 500; letter-spacing: 0; }
+    .comp-card dl { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
+    .comp-card dt { color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); }
 
-    .table-wrapper { overflow: auto; max-height: min(78vh, 900px); margin-top: 1rem; border-top: 1px solid var(--border); }
-    .table-wrapper:focus-visible { outline-offset: -3px; }
-    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85rem; }
-    thead th { position: sticky; top: 0; z-index: 2; min-width: 200px; padding: 0.8rem 1rem; text-align: left; vertical-align: bottom; background: var(--card); border-bottom: 1px solid var(--border); font-weight: 400; }
-    thead th:first-child { left: 0; z-index: 3; min-width: 120px; }
-    tbody th, tbody td { padding: 0.85rem 1rem; vertical-align: top; line-height: 1.5; border-bottom: 1px solid var(--border); text-align: left; }
-    tbody tr:last-child > * { border-bottom: 0; }
-    tbody th { position: sticky; left: 0; z-index: 1; background: var(--bg); border-right: 1px solid var(--border); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-    tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--bg) 55%, var(--card)); }
-    tbody tr.differs th { color: var(--warn); box-shadow: inset 3px 0 0 var(--warn); }
-    tbody tr.differs td { background: color-mix(in srgb, var(--warn) 7%, var(--card)); }
-    .differs-tag { display: block; margin-top: 0.25rem; font-size: 0.62rem; letter-spacing: 0.06em; color: var(--warn); }
-    .col-title { font-size: 0.82rem; font-weight: 600; color: var(--ink); line-height: 1.35; margin-bottom: 0.3rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-    .col-meta { font-size: 0.7rem; color: var(--muted); }
-    .col-link { display: inline-block; margin-top: 0.3rem; font-size: 0.75rem; color: var(--accent); text-decoration: none; }
-    .col-link:hover { text-decoration: underline; }
-    /* Each paper is numbered, so a point in the synthesis can say which papers it comes from. */
-    .col-num { margin-bottom: 0.3rem; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-    .comp-card .col-num { margin-bottom: 0.2rem; }
+    .synthesis { margin-top: var(--space-2xl); border-top: 1px solid var(--border); }
+    .synthesis h2 { font-size: var(--text-2xl); }
+    .by-ai { margin-top: var(--space-2xs); color: var(--muted); font-size: var(--text-sm); }
+    .synthesis-text { margin-top: var(--space-md); font-size: var(--text-lg); line-height: 1.55; }
+    .src-note, .gaps-intro { margin-top: var(--space-md); color: var(--muted); font-size: var(--text-sm); }
+    .agree-box, .disagree-box { margin-top: var(--space-xl); }
+    .agree-disagree ul { margin-top: var(--space-sm); padding-left: 1.2em; }
+    .agree-disagree li + li { margin-top: var(--space-sm); }
+    .agree-disagree li::marker { color: var(--accent); }
+    .src { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-2xs); color: var(--muted); font-size: var(--text-sm); }
+    .src-chip { min-width: 26px; height: 26px; margin: 0; font-size: 0.875rem; }
+    .why { margin-top: var(--space-2xs); color: var(--muted); }
+    /* The abstract's own sentence: the original page, opened under the claim and gone over with the highlighter. */
+    .proof summary { display: inline-flex; align-items: center; min-height: 32px; color: var(--accent); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+    .proof summary::-webkit-details-marker { display: none; }
+    .proof summary:hover { color: var(--accent-hover); }
+    .proof blockquote { padding: var(--space-sm) var(--space-md); background: var(--original); font-family: var(--font-serif); }
+    .proof blockquote + blockquote { margin-top: var(--space-2xs); }
+    .proof blockquote span { display: block; margin-bottom: var(--space-2xs); color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); }
+    .proof blockquote div:not(.proof-none) { display: inline; padding: 0 var(--space-3xs); background: var(--mark); color: var(--on-mark); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .proof-none { color: var(--muted); font-family: var(--font-sans); font-size: var(--text-sm); }
+    .gaps { margin-top: var(--space-2xl); }
+    .gap-list { margin-top: var(--space-lg); }
+    .gap-item { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+    .gap-num { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .original h2 { margin-bottom: var(--space-md); font-family: var(--font-sans); }
+    .limits { margin-top: var(--space-2xl); }
+    .limits ul { margin-top: var(--space-xs); padding-left: 1.2em; }
 
-    /* phones: stacked cards instead of a table */
-    .comp-cards { display: none; padding: 1rem; flex-direction: column; gap: 0.9rem; border-top: 1px solid var(--border); margin-top: 1rem; }
-    .comp-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; background: var(--bg); }
-    .comp-card.differs-card .type-row dd { color: var(--warn); }
-    .comp-card h3 { font-size: 0.95rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.25rem; }
-    .comp-card .col-meta { margin-bottom: 0.2rem; }
-    .comp-card dl { margin-top: 0.85rem; display: grid; gap: 0.75rem; }
-    .comp-card dt { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.15rem; }
-    .comp-card dd { font-size: 0.88rem; line-height: 1.55; }
+    @media (max-width: 900px) {
+      .q-foot .original { display: none; }
+      .questions-head .translation { padding-bottom: var(--space-lg); }
+      .questions-head .original { padding-block: var(--space-md); }
+      .questions-head + .q-rows > div:first-child { border-top: 0; }
+      .q-rows { padding-inline: var(--gutter); background: none; }
+      .q-rows > div { display: block; border-top: 1px solid var(--border); padding-block: var(--space-md); }
+      .q-rows dt, .q-rows dd { padding: 0; border: 0; }
+      .q-rows dd { margin-top: var(--space-xs); padding: var(--space-sm); }
+      .q-rows dt.lit { margin-left: 0; padding-left: 0; background: none; color: inherit; }
+      .pick > * { padding-block: var(--space-xl) var(--space-lg); }
+      .pick .ev-key { flex-direction: row; }
+      .paper-list { margin: 0 calc(-1 * var(--space-md)); }
+    }
     @media (max-width: 640px) {
       .table-wrapper, .scroll-hint { display: none !important; }
-      .comp-cards { display: flex; }
-      .card-head { padding: 1rem; }
-      .design-note { margin: 1rem 1rem 0; }
-    }
-
-    .synthesis-text { padding: 1.25rem 1.4rem; background: color-mix(in srgb, var(--accent) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); border-radius: var(--radius); font-size: 0.92rem; line-height: 1.7; color: var(--ink); margin-bottom: 1rem; }
-    .agree-disagree { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    @media (max-width: 600px) { .agree-disagree { grid-template-columns: 1fr; } }
-    .agree-box, .disagree-box { padding: 1rem 1.25rem; border-radius: var(--radius); font-size: 0.86rem; }
-    .agree-box { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); }
-    .disagree-box { background: color-mix(in srgb, var(--warn) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--border)); }
-    .agree-box h3, .disagree-box h3 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.6rem; }
-    .agree-box h3 { color: var(--accent); }
-    .disagree-box h3 { color: var(--warn); }
-    .agree-box ul, .disagree-box ul { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
-    .agree-box li, .disagree-box li { padding-left: 1.1rem; position: relative; line-height: 1.5; }
-    .agree-box li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-size: 0.75rem; }
-    .disagree-box li::before { content: '≠'; position: absolute; left: 0; color: var(--warn); font-size: 0.75rem; }
-    /* Under a point: the papers it says it comes from, as numbers that open the paper on PubMed. */
-    .src-note { margin: 0 0 1rem; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
-    .src { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.4rem; margin-top: 0.35rem; font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
-    .src-none { font-style: italic; }
-    .src-chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.65rem; height: 1.65rem; padding: 0 0.35rem; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); border-radius: 999px; background: var(--card); color: var(--accent); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; line-height: 1; text-decoration: none; }
-    a.src-chip:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-
-    .proof { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.55; }
-    .proof summary { cursor: pointer; color: var(--accent); font-weight: 500; }
-    .proof blockquote { margin: 0.4rem 0 0; padding: 0.35rem 0 0.35rem 0.7rem; border-left: 2px solid var(--border); color: var(--ink); }
-    .proof blockquote span { display: block; font-size: 0.72rem; color: var(--muted); }
-    .proof .proof-none { color: var(--muted); font-style: italic; }
-    .why { margin-top: 0.35rem; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
-
-    .gaps-intro { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
-    .gap-list { display: flex; flex-direction: column; gap: 0.6rem; }
-    .gap-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; line-height: 1.5; color: var(--ink); }
-    .gap-num { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); flex-shrink: 0; min-width: 1.4rem; padding-top: 0.1rem; }
-
-    .limits { margin-bottom: 1.5rem; }
-    .limits strong { color: var(--ink); }
-    .limits ul { margin: 0.4rem 0 0 1.1rem; }
-    .limits li { margin-bottom: 0.2rem; }
-    .actions-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-
-    @media (max-width: 520px) {
-      .card:not(.card-flush) { padding: 1.1rem; }
-      .input-row { flex-direction: column; }
-      .input-row .btn { width: 100%; }
-      .step-label:not(.active) { display: none; }
-      .selection-bar { bottom: 0.5rem; }
+      .comp-cards { display: block; }
+      .steps { gap: var(--space-xs) var(--space-md); }
+      .step-label { font-size: var(--text-sm); }
       .selection-actions { width: 100%; }
-      .selection-actions .btn { flex: 1; padding-left: 0.8rem; padding-right: 0.8rem; }
-      .actions-bar .btn { flex: 1 1 auto; }
+      .selection-actions .btn { flex: 1; padding: 0 var(--space-sm); }
+      .sk-cols { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="MedSumAI home">
+    <a class="brand" href="/">
       <span class="logo">Med<span>Sum</span>AI</span>
-      <span class="tagline">Biomedical Research Summarizer</span>
+      <span class="tagline">Biomedical research summarizer</span>
     </a>
     <nav class="topnav" aria-label="Main">
       <a href="/topics/">Topics</a>
       <a class="nav-cta" href="/compare" aria-current="page">Compare</a>
       <a href="/methodology.html">How it works</a>
-      <a href="/#shop">Study Guides</a>
-      <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+      <a href="/#shop">Study guides</a>
+      <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
     </nav>
   </header>
 
-  <main class="page-wrap" id="main">
-    <div class="page-header">
-      <span class="page-label">Evidence comparison</span>
-      <h1>Compare <em>research</em></h1>
-      <p>Search a topic, pick 2–5 papers, and see how their designs, populations and findings line up. Everything is based on PubMed abstracts.</p>
-    </div>
+  <main id="main">
+    <div class="cover compare-cover">
+      <div class="cover-head">
+        <h1>Compare research</h1>
+        <p class="cover-lede">Search a topic, pick 2 to 5 papers, and see how their designs, populations and findings line up.</p>
+      </div>
+      <ol class="steps" id="stepsBar" aria-label="Progress">
+        <li class="step-item" id="st1" aria-current="step"><span class="step-num active" id="snum1">1</span><span class="step-label active" id="slbl1">Search</span></li>
+        <li class="step-item" id="st2"><span class="step-num" id="snum2">2</span><span class="step-label" id="slbl2">Select papers</span></li>
+        <li class="step-item" id="st3"><span class="step-num" id="snum3">3</span><span class="step-label" id="slbl3">Compare</span></li>
+      </ol>
 
-    <ol class="steps" id="stepsBar" aria-label="Progress">
-      <li class="step-item" id="st1" aria-current="step"><span class="step-num active" id="snum1">1</span><span class="step-label active" id="slbl1">Search</span></li>
-      <li class="step-item" id="st2"><span class="step-num" id="snum2">2</span><span class="step-label" id="slbl2">Select papers</span></li>
-      <li class="step-item" id="st3"><span class="step-num" id="snum3">3</span><span class="step-label" id="slbl3">Compare</span></li>
-    </ol>
+      <!-- ══ STEP 1: Search ══ -->
+      <section id="step1" aria-labelledby="s1h">
+        <h2 class="sr-only" id="s1h">Search PubMed</h2>
+        <div class="ask" role="search">
+          <div class="ask-field">
+            <label for="topicInput">Research topic</label>
+            <input type="text" id="topicInput" placeholder="For example, GLP-1 drugs and obesity" autocomplete="off" maxlength="200"/>
+          </div>
+          <button class="btn" id="searchBtn" type="button">Search</button>
+        </div>
+        <div class="examples" id="examplePills" role="group" aria-label="Example topics"></div>
+        <p class="cover-note">MedSumAI finds matching papers on PubMed, then you choose which ones to put side by side.</p>
+      </section>
+    </div>
 
     <div class="notice notice-error hidden" id="errorBox" role="alert"></div>
 
-    <!-- ══ STEP 1: Search ══ -->
-    <section id="step1" aria-labelledby="s1h">
-      <div class="card">
-        <h2 class="card-label" id="s1h">Search PubMed</h2>
-        <div class="input-row">
-          <label class="sr-only" for="topicInput">Research topic</label>
-          <input type="text" id="topicInput" placeholder="e.g. GLP-1 drugs and obesity" autocomplete="off" maxlength="200"/>
-          <button class="btn" id="searchBtn" type="button">Search →</button>
-        </div>
-        <div class="pills-row">
-          <span class="pills-label">Try:</span>
-          <div class="pills" id="examplePills"></div>
-        </div>
-        <p class="search-note">MedSumAI finds matching papers on PubMed, then you choose which ones to put side by side.</p>
-      </div>
+    <div class="loading-band hidden" id="searchLoading" aria-hidden="true">
+      <div class="sk sk-line"></div><div class="sk sk-line short"></div>
+      <div class="sk sk-line"></div><div class="sk sk-line short"></div>
+    </div>
+    <p class="sr-only" id="searchStatus" role="status"></p>
 
-      <div class="skeleton-card hidden" id="searchLoading" aria-hidden="true">
-        <div class="sk sk-title"></div>
-        <div class="sk sk-line"></div><div class="sk sk-line short"></div>
-        <div class="sk sk-line"></div><div class="sk sk-line short"></div>
+    <!-- What a comparison asks, shown until the first search. The answers are from one PubMed abstract. -->
+    <section class="questions" aria-labelledby="questionsTitle" data-trace>
+      <div class="facing questions-head">
+        <div class="translation"><h2 id="questionsTitle">Every paper gets the same five questions</h2></div>
+        <div class="original">
+          <p class="src-title">Randomized trial of peanut consumption in infants at risk for peanut allergy</p>
+          <p class="src-meta"><span class="src-venue">N Engl J Med, 2015</span><a class="src-link" href="https://pubmed.ncbi.nlm.nih.gov/25705822/" target="_blank" rel="noopener">View on PubMed</a></p>
+        </div>
       </div>
-      <p class="sr-only" id="searchStatus" role="status"></p>
+      <dl class="q-rows">
+        <div><dt data-src="1"><b>Study type</b><span>How the evidence was gathered</span></dt><dd data-src="1">Randomized controlled trial</dd></div>
+        <div><dt data-src="2"><b>Population</b><span>Who was studied, and how many</span></dt><dd data-src="2">640 infants with severe eczema, egg allergy or both</dd></div>
+        <div><dt data-src="3"><b>Methods</b><span>What was done, and compared with what</span></dt><dd data-src="3">Eating peanut until 60 months of age, or avoiding it</dd></div>
+        <div><dt data-src="4"><b>Key finding</b><span>The main result, in one sentence</span></dt><dd data-src="4">Among those with a negative skin test at the start, 1.9% who ate peanut had the allergy at 60 months, against 13.7% who avoided it</dd></div>
+        <div><dt data-src="5"><b>Limitations</b><span>What the abstract says could weaken the result</span></dt><dd data-src="5">None named in the abstract</dd></div>
+      </dl>
+      <div class="facing q-foot">
+        <p class="translation">Then MedSumAI writes where the papers agree and where they differ, and quotes the abstracts so you can check it.</p>
+        <div class="original"></div>
+      </div>
     </section>
 
     <!-- ══ STEP 2: Select papers ══ -->
     <section id="step2" class="hidden" aria-labelledby="searchResultLabel">
-      <div class="card">
-        <h2 class="card-label" id="searchResultLabel" tabindex="-1">Papers found</h2>
-        <p class="select-help">Choose 2–5 papers. Mixing study designs is fine; the comparison will point it out.</p>
-        <div class="paper-list" id="paperList" role="group" aria-labelledby="searchResultLabel"></div>
-        <div class="selection-bar" id="selectionBar">
-          <div class="selection-status" aria-live="polite">
-            <span class="chip chip-accent" id="selCount">0 of 5 selected</span>
-            <span class="selection-hint" id="selHint">Pick at least 2</span>
-            <button class="link-btn hidden" id="clearBtn" type="button">Clear</button>
-          </div>
-          <div class="selection-actions">
-            <button class="btn btn-secondary" id="backBtn" type="button">← New search</button>
-            <button class="btn" id="compareBtn" type="button" disabled>Compare →</button>
-          </div>
+      <div class="facing pick">
+        <div class="translation">
+          <h2 id="searchResultLabel" tabindex="-1">Papers found</h2>
+          <p class="select-help">Choose 2 to 5 papers. Mixing study designs is fine; the comparison will point it out.</p>
+          <ul class="ev-key" aria-label="What the marks mean">
+            <li><span class="ev ev-pooled" aria-hidden="true"></span>Pooled evidence</li>
+            <li><span class="ev" aria-hidden="true"></span>Clinical trial</li>
+            <li><span class="ev ev-observational" aria-hidden="true"></span>Observational study</li>
+            <li><span class="ev ev-other" aria-hidden="true"></span>Review or other paper</li>
+          </ul>
+        </div>
+        <div class="original"><div class="paper-list" id="paperList" role="group" aria-labelledby="searchResultLabel"></div></div>
+      </div>
+      <div class="selection-bar" id="selectionBar">
+        <div class="selection-status" aria-live="polite">
+          <span class="sel-count" id="selCount">0 of 5 selected</span>
+          <span class="selection-hint" id="selHint">Pick at least 2</span>
+          <button class="link-btn hidden" id="clearBtn" type="button">Clear</button>
+        </div>
+        <div class="selection-actions">
+          <button class="btn btn-secondary" id="backBtn" type="button">New search</button>
+          <button class="btn" id="compareBtn" type="button" disabled>Compare</button>
         </div>
       </div>
     </section>
 
     <!-- ══ Loading the comparison ══ -->
-    <div class="skeleton-card hidden" id="compareLoading" role="status">
+    <div class="loading-band hidden" id="compareLoading" role="status">
       <p class="sr-only">Comparing your selected papers…</p>
       <p class="loading-text" id="compareLoadingText" aria-hidden="true">Fetching abstracts from PubMed…</p>
-      <div class="sk sk-title"></div>
       <div class="sk-cols" aria-hidden="true">
         <div><div class="sk sk-line"></div><div class="sk sk-line short"></div><div class="sk sk-line"></div></div>
         <div><div class="sk sk-line"></div><div class="sk sk-line short"></div><div class="sk sk-line"></div></div>
@@ -282,56 +303,57 @@
     </div>
 
     <!-- ══ STEP 3: Results ══ -->
-    <section id="step3" class="hidden result-section" tabindex="-1" aria-labelledby="resultsH">
-      <h2 class="sr-only" id="resultsH">Comparison results</h2>
-
-      <div class="card card-flush">
-        <div class="card-head">
-          <h2 class="section-title">Paper-by-paper comparison</h2>
-          <span class="chip">Read from abstracts by AI</span>
+    <section id="step3" class="hidden" tabindex="-1" aria-labelledby="resultsH">
+      <div class="result-header">
+        <div class="result-heading">
+          <h2 id="resultsH">Paper by paper</h2>
+          <p class="result-label">Read from PubMed abstracts by AI</p>
         </div>
-        <div class="notice notice-warn design-note hidden" id="designNote" role="note"></div>
-        <p class="scroll-hint hidden" id="scrollHint">Scroll sideways to see every paper →</p>
-        <div class="table-wrapper" id="tableWrap" tabindex="0" role="region" aria-label="Comparison table, scrollable">
-          <table id="compTable"></table>
+        <div class="result-actions">
+          <button class="btn btn-secondary btn-sm" id="copyBtn" type="button">Copy comparison</button>
+          <button class="btn btn-secondary btn-sm" id="changeSelBtn" type="button">Change selection</button>
+          <button class="btn btn-secondary btn-sm" id="newSearchBtn" type="button">New search</button>
         </div>
-        <div class="comp-cards" id="compCards"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head card-head-plain">
-          <h2 class="section-title">Synthesis</h2>
-          <span class="chip">AI interpretation</span>
-        </div>
-        <div class="synthesis-text" id="synthesisSummary"></div>
-        <p class="src-note hidden" id="srcNote">Numbers match the papers listed above. The AI chooses which papers each point comes from, so check a point against the paper itself. Quoted sentences are copied from the PubMed abstracts, but whether they support the point is for you to judge.</p>
-        <div class="agree-disagree" id="agreeDisagree"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head card-head-plain">
-          <h2 class="section-title">Potential research gaps</h2>
-          <span class="chip">AI suggestions</span>
-        </div>
-        <p class="gaps-intro">Questions that may remain open, populations that look underrepresented, and areas where more study could help. These are suggestions based only on the selected abstracts, not a review of all published research.</p>
-        <div class="gap-list" id="gapList"></div>
-      </div>
-
-      <div class="notice limits" role="note">
-        <strong>What this comparison can’t tell you.</strong>
-        <ul>
-          <li>It reads abstracts only, so details that appear only in the full papers are missing.</li>
-          <li>Differences in design, population and outcome measures can explain why results disagree.</li>
-          <li>AI can misread or oversimplify a paper. Check the PubMed links before relying on a claim. Not medical advice.</li>
-        </ul>
-      </div>
-
-      <div class="actions-bar">
-        <button class="btn btn-secondary" id="newSearchBtn" type="button">← New search</button>
-        <button class="btn btn-secondary" id="changeSelBtn" type="button">Change selection</button>
-        <button class="btn btn-secondary" id="copyBtn" type="button">Copy comparison</button>
       </div>
       <p class="sr-only" id="copyStatus" role="status"></p>
+      <div class="notice design-note hidden" id="designNote" role="note"></div>
+      <p class="scroll-hint hidden" id="scrollHint">Scroll sideways to see every paper</p>
+      <div class="table-wrapper" id="tableWrap" tabindex="0" role="region" aria-label="Comparison table, scrollable">
+        <table id="compTable" class="side"></table>
+      </div>
+      <div class="comp-cards" id="compCards"></div>
+
+      <div class="facing synthesis" data-trace>
+        <div class="translation">
+          <h2>Synthesis</h2>
+          <p class="by-ai">AI interpretation</p>
+          <div class="synthesis-text" id="synthesisSummary"></div>
+          <p class="src-note hidden" id="srcNote">Numbers match the papers listed here. The AI chooses which papers each point comes from, so check a point against the paper itself. Quoted sentences are copied from the PubMed abstracts, but whether they support the point is for you to judge.</p>
+          <div class="agree-disagree" id="agreeDisagree"></div>
+
+          <div class="gaps">
+            <h2>Potential research gaps</h2>
+            <p class="by-ai">AI suggestions</p>
+            <p class="gaps-intro">Questions that may remain open, populations that look underrepresented, and areas where more study could help. These are suggestions based only on the selected abstracts, not a review of all published research.</p>
+            <div class="gap-list" id="gapList"></div>
+          </div>
+
+          <div class="notice limits" role="note">
+            <strong>What this comparison can’t tell you</strong>
+            <ul>
+              <li>It reads abstracts only, so details that appear only in the full papers are missing.</li>
+              <li>Differences in design, population and outcome measures can explain why results disagree.</li>
+              <li>AI can misread or oversimplify a paper. Check the PubMed links before relying on a claim. Not medical advice.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="original">
+          <div class="sources-panel">
+            <h2>The papers</h2>
+            <ol class="sources" id="paperKey"></ol>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -341,7 +363,6 @@
     </div>
     <p>Powered by <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> &amp; OpenAI. For education only. Not medical advice.</p>
   </footer>
-
   <script>
     const API = 'https://api.medsumai.com';
     const MAX_PICKS = 5;
@@ -352,9 +373,9 @@
     const EXAMPLES = [
       'GLP-1 drugs and obesity',
       'mRNA vaccine immunogenicity',
-      'intermittent fasting metabolic effects',
+      'Intermittent fasting metabolic effects',
       'CRISPR gene therapy sickle cell',
-      'statins LDL cholesterol',
+      'Statins LDL cholesterol',
     ];
     EXAMPLES.forEach(ex => {
       const b = document.createElement('button');
@@ -379,9 +400,7 @@
     // Only ever link to PubMed article pages; anything else renders as plain text with no link.
     function pubmedHref(url) { return typeof url === 'string' && PUBMED_URL.test(url) ? url : ''; }
     function pmidHref(pmid) { return /^\d{1,9}$/.test(String(pmid)) ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : ''; }
-    function strongType(t) {
-      return ['Meta-analysis', 'Systematic review', 'Randomized controlled trial', 'Clinical trial'].includes(t);
-    }
+    const typeHtml = t => `<span class="src-type">${evMark(t).outerHTML}${escHtml(t)}</span>`;
     // Steps swap content in place, so jumping to the new content is instant. A smooth scroll that is still running
     // when the layout changes again can carry the page away from where it should end up.
     function reveal(node) {
@@ -488,19 +507,19 @@
         item.innerHTML = `
           <label class="paper-pick${href ? ' has-link' : ''}">
             <input type="checkbox" class="paper-cb sr-only" value="${escHtml(pmid)}" aria-labelledby="${id}-title ${id}-meta"${p.snippet ? ` aria-describedby="${id}-snippet"` : ''}${selectedPmids.has(pmid) ? ' checked' : ''}>
-            <span class="paper-check" aria-hidden="true">✓</span>
+            <span class="paper-check" aria-hidden="true"></span>
             <span class="paper-info">
               <span class="paper-title" id="${id}-title">${escHtml(p.title)}</span>
-              <span class="paper-meta" id="${id}-meta">
+              <span class="src-meta" id="${id}-meta">
                 <span class="paper-year">${escHtml(p.year || '—')}</span>
-                ${p.studyType ? `<span class="chip${strongType(p.studyType) ? ' chip-accent' : ''}">${escHtml(p.studyType)}</span>` : ''}
-                ${p.subjects ? `<span class="chip">${escHtml(p.subjects)}</span>` : ''}
+                ${p.studyType ? typeHtml(p.studyType) : ''}
+                ${p.subjects ? `<span>${escHtml(p.subjects)}</span>` : ''}
                 ${p.journal ? `<span class="paper-journal" title="${escHtml(p.journal)}">${escHtml(p.journal)}</span>` : ''}
               </span>
               ${p.snippet ? `<span class="paper-snippet" id="${id}-snippet">${escHtml(p.snippet)}</span>` : ''}
             </span>
           </label>
-          ${href ? `<a class="paper-link" href="${href}" target="_blank" rel="noopener">View on PubMed ↗</a>` : ''}`;
+          ${href ? `<a class="paper-link src-link" href="${href}" target="_blank" rel="noopener">View on PubMed</a>` : ''}`;
         const cb = item.querySelector('input');
         cb.addEventListener('change', () => onPick(cb, item, pmid));
         list.appendChild(item);
@@ -641,8 +660,9 @@
     function renderResults(cmp) {
       const differs = designsDiffer(cmp.papers);
       renderTable(cmp.papers, differs);
-      renderCards(cmp.papers, differs);
+      renderCards(cmp.papers);
       renderDesignNote(cmp.papers, differs);
+      renderPaperKey(cmp.papers);
       renderSynthesis(cmp);
       renderGaps(cmp.research_gaps);
     }
@@ -668,13 +688,13 @@
       hr.appendChild(th0);
       papers.forEach((p, i) => {
         const th = document.createElement('th');
-        th.scope = 'col';
+        th.scope = 'col'; th.className = 'paper';
         const href = pubmedHref(p.url);
         th.innerHTML = `
           <div class="col-num">Paper ${i + 1}</div>
           <div class="col-title" title="${escHtml(p.title || '')}">${escHtml(p.title || 'Untitled paper')}</div>
-          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ' · ' : ''}${escHtml((p.journal || '').slice(0, 60))}${p.subjects ? ' · Studied: ' + escHtml(p.subjects) : ''}</div>
-          ${href ? `<a href="${href}" target="_blank" rel="noopener" class="col-link">PubMed ↗</a>` : ''}`;
+          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ', ' : ''}${escHtml((p.journal || '').split(' : ')[0])}${p.subjects ? `<span>Studied: ${escHtml(p.subjects)}</span>` : ''}</div>
+          ${href ? `<a href="${href}" target="_blank" rel="noopener" class="col-link">View on PubMed</a>` : ''}`;
         hr.appendChild(th);
       });
       thead.appendChild(hr);
@@ -696,13 +716,10 @@
         }
         tr.appendChild(th);
         papers.forEach(p => {
-          const td = document.createElement('td');
+          const td = document.createElement('td'); td.className = 'paper';
           const val = field(p, key);
           if (key === 'study_type' && val) {
-            const chip = document.createElement('span');
-            chip.className = 'chip' + (strongType(val) ? ' chip-accent' : '');
-            chip.textContent = val;
-            td.appendChild(chip);
+            td.innerHTML = typeHtml(val);
           } else {
             td.textContent = val || '—';
           }
@@ -714,23 +731,35 @@
     }
 
     // Phones get one card per paper (a 5-column table is unreadable at 390px).
-    function renderCards(papers, differs) {
+    function renderCards(papers) {
       const wrap = $('compCards');
       wrap.innerHTML = '';
       papers.forEach((p, i) => {
         const card = document.createElement('article');
-        card.className = 'comp-card' + (differs ? ' differs-card' : '');
+        card.className = 'comp-card';
         const href = pubmedHref(p.url);
         const dl = ROWS.map(({ key, label }) =>
-          `<div class="${key === 'study_type' ? 'type-row' : ''}"><dt>${label}</dt><dd>${escHtml(field(p, key) || '—')}</dd></div>`).join('');
+          `<div><dt>${label}</dt><dd>${key === 'study_type' && field(p, key) ? typeHtml(field(p, key)) : escHtml(field(p, key) || '—')}</dd></div>`).join('');
         card.innerHTML = `
           <div class="col-num">Paper ${i + 1}</div>
           <h3>${escHtml(p.title || 'Untitled paper')}</h3>
-          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ' · ' : ''}${escHtml((p.journal || '').slice(0, 60))}${p.subjects ? ' · Studied: ' + escHtml(p.subjects) : ''}</div>
-          ${href ? `<a href="${href}" target="_blank" rel="noopener" class="col-link">PubMed ↗</a>` : ''}
+          <div class="col-meta">${escHtml(p.year || '')}${p.year && p.journal ? ', ' : ''}${escHtml((p.journal || '').split(' : ')[0])}${p.subjects ? `<span>Studied: ${escHtml(p.subjects)}</span>` : ''}</div>
+          ${href ? `<a href="${href}" target="_blank" rel="noopener" class="col-link">View on PubMed</a>` : ''}
           <dl>${dl}</dl>`;
         wrap.appendChild(card);
       });
+    }
+
+    // The same papers beside the synthesis. site.js lights one up when its number is pointed at.
+    function renderPaperKey(papers) {
+      $('paperKey').innerHTML = papers.map((p, i) => {
+        const href = pubmedHref(p.url);
+        return `<li class="src-card" data-src="${i + 1}"><span class="src-num">${i + 1}</span><div>
+          <p class="src-title">${escHtml(p.title || 'Untitled paper')}</p>
+          <p class="src-meta">${field(p, 'study_type') ? typeHtml(field(p, 'study_type')) : ''}
+            <span class="src-venue">${escHtml([p.journal, p.year].filter(Boolean).join(', '))}</span>
+            ${href ? `<a class="src-link" href="${href}" target="_blank" rel="noopener" aria-label="View on PubMed: paper ${i + 1}">View on PubMed</a>` : ''}</p></div></li>`;
+      }).join('');
     }
 
     // The papers a point says it comes from, as 1-based paper numbers in table order ([] when it names none).
@@ -764,7 +793,8 @@
         const title = String(p.title || 'Untitled paper');
         const name = `Paper ${n}: ${title.length > 110 ? title.slice(0, 110).replace(/\s+\S*$/, '') + '…' : title}`;
         const chip = document.createElement(href ? 'a' : 'span');
-        chip.className = 'src-chip';
+        chip.className = 'src-chip cite';
+        chip.dataset.src = n;
         chip.textContent = String(n);
         if (href) {
           chip.href = href;
@@ -802,6 +832,7 @@
       box.appendChild(summary);
       quotes.forEach(({ n, sentence }) => {
         const quote = document.createElement('blockquote');
+        quote.dataset.src = n;
         const who = document.createElement('span');
         who.textContent = 'Paper ' + n;
         const said = document.createElement('div');
@@ -914,7 +945,7 @@
       if (list(s.agreements).length) lines.push('Where studies agree', ...point('agreements', list(s.agreements)), '');
       if (list(s.disagreements).length) lines.push('Where studies differ', ...point('disagreements', list(s.disagreements)), '');
       if (list(c.research_gaps).length) lines.push('Potential research gaps (AI suggestions)', ...list(c.research_gaps).map((g, i) => `${i + 1}. ${g}`), '');
-      lines.push('Generated by MedSumAI · medsumai.com. Based on PubMed abstracts only. Not medical advice.');
+      lines.push('Generated by MedSumAI (medsumai.com). Based on PubMed abstracts only. Not medical advice.');
       return lines.join('\n');
     }
 

@@ -4,7 +4,8 @@
 Each JSON file: {slug, title, category, query, level, generated (YYYY-MM-DD), markdown}
 where `markdown` is exactly what the MedSumAI summarizer returned (four sections + Sources).
 
-Writes topics/<slug>.html, topics/index.html and sitemap.xml. Run from the repo root:
+Writes topics/<slug>.html, topics/index.html, sitemap.xml and the topic list on the home page (between its
+topics:start and topics:end comments). Run from the repo root:
     python3 tools/build_topics.py
 Everything is escaped; only links to pubmed.ncbi.nlm.nih.gov are kept as links.
 """
@@ -19,6 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://medsumai.com'
 PUBMED = re.compile(r'^https://pubmed\.ncbi\.nlm\.nih\.gov/\d{1,9}/?$')
 CATEGORY_ORDER = ['Neurology', 'Mental health', 'Cardiovascular', 'Oncology', 'Infectious disease', 'Immunology', 'Genetics', 'Endocrinology', 'Nutrition & lifestyle']
+# The six on the home page: everyday questions that the examples under its search box don't already cover.
+HOME_TOPICS = ['adhd-treatment', 'concussion-recovery', 'gut-microbiome-and-health', 'sleep-deprivation-health-effects', 'intermittent-fasting', 'vitamin-d-and-depression']
 
 
 def esc(s):
@@ -82,7 +85,7 @@ def render_markdown(md):
             while i < len(lines) and re.match(r'^\s*\d+\.\s+', lines[i]):
                 items.append(re.sub(r'^\s*\d+\.\s+', '', lines[i]).strip())
                 i += 1
-            out.append('<ol class="sources">' + ''.join(f'<li>{inline(x)}</li>' for x in items) + '</ol>')
+            out.append('<ol class="sources">' + ''.join(source_item(n, x) for n, x in enumerate(items, 1)) + '</ol>')
             continue
         para = [line.strip()]
         i += 1
@@ -91,6 +94,63 @@ def render_markdown(md):
             i += 1
         out.append(f'<p>{inline(" ".join(para))}</p>')
     return '\n'.join(out), headings
+
+
+SOURCE = re.compile(r'^(.+?)\s+\*([^*]+)\*\s+·\s+(.+?)\s+·\s+\[PubMed\]\(([^)\s]+)\)$')
+# The shape a forest plot gives each kind of study (see .ev in site.css, and evMark in site.js).
+EVIDENCE = {'Meta-analysis': 'pooled', 'Systematic review': 'pooled', 'Randomized controlled trial': 'trial', 'Clinical trial': 'trial',
+            'Observational study': 'observational', 'Cohort study': 'observational', 'Case-control study': 'observational'}
+
+
+def mark(kind):
+    return f'<span class="ev ev-{EVIDENCE.get(kind, "other")}" aria-hidden="true"></span>'
+
+
+def source_item(n, text):
+    m = SOURCE.match(text)
+    if m and PUBMED.match(m.group(4)):
+        title, venue, kind, url = m.groups()
+        body = (f'<p class="src-title">{esc(title)}</p><p class="src-meta"><span class="src-type">{mark(kind)}{esc(kind)}</span>'
+                f'<span class="src-venue">{esc(venue)}</span><a class="src-link" href="{esc(url)}" rel="noopener" target="_blank" aria-label="View on PubMed: {esc(title)}">View on PubMed</a></p>')
+    else:
+        body = f'<p class="src-title">{inline(text)}</p>'
+    return f'<li class="src-card" data-src="{n}"><span class="src-num">{n}</span><div>{body}</div></li>'
+
+
+def source_list(md):
+    """[(PMID, study type)] in the order the Sources section numbers them."""
+    out = []
+    for line in re.findall(r'^\s*\d+\.\s+(.*)$', section_text(md, 'Sources'), re.M):
+        pmid, m = re.search(r'nih\.gov/(\d+)', line), SOURCE.match(line.strip())
+        out.append((pmid.group(1) if pmid else None, m.group(3) if m else ''))
+    return out
+
+
+def ev_strip(md):
+    """One mark per source, strongest kind of evidence first. The same facts are read out in words."""
+    order = ['pooled', 'trial', 'observational', 'other']
+    kinds = sorted((k for _, k in source_list(md)), key=lambda k: order.index(EVIDENCE.get(k, 'other')))
+    return f'<span class="ev-strip" role="img" aria-label="{esc(evidence_facts(md)[1] or "")}">{"".join(map(mark, kinds))}</span>'
+
+
+def link_grouped(md):
+    """The summarizer sometimes writes "[PMID 1; PMID 2]" with no links. Link the ones that are in its own source list."""
+    known = {p for p, _ in source_list(md)}
+
+    def links(m):
+        ids = re.findall(r'\d+', m.group(1))
+        return ' '.join(f'[PMID {i}](https://pubmed.ncbi.nlm.nih.gov/{i}/)' for i in ids) if known.issuperset(ids) else m.group(0)
+    return re.sub(r'\[PMIDs?:?\s*(\d+(?:[\s,;]+(?:PMID:?\s*)?\d+)*)\](?!\()', links, md)
+
+
+def number_citations(body, md):
+    """Show "PMID 123" links as the number that paper has in the source list."""
+    number = {p: n for n, (p, _) in enumerate(source_list(md), 1) if p}
+
+    def cite(m):
+        n = number.get(m.group(2))
+        return f'<a class="cite" data-src="{n}" {m.group(1)} aria-label="Source {n}, PMID {m.group(2)}">{n}</a>' if n else m.group(0)
+    return re.sub(r'<a (href="https://pubmed\.ncbi\.nlm\.nih\.gov/(\d+)/?" rel="noopener" target="_blank")>PMID \d+</a>', cite, body)
 
 
 def section_text(md, name):
@@ -139,7 +199,7 @@ def pretty_date(d):
 FONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com"/>'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>'
-    '<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>'
+    '<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=STIX+Two+Text:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet"/>'
 )
 
 
@@ -149,7 +209,7 @@ def head(title, desc, canonical, extra=''):
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="theme-color" content="#2d6a4f"/>
+  <meta name="theme-color" content="#1f5540"/>
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}"/>
   <link rel="canonical" href="{esc(canonical)}"/>
@@ -178,16 +238,16 @@ def site_header(current=None):
     return (
         '<a class="skip-link" href="#main">Skip to main content</a>\n'
         '<header class="site-header">\n'
-        '  <a class="brand" href="/" aria-label="MedSumAI home">\n'
+        '  <a class="brand" href="/">\n'
         '    <span class="logo">Med<span>Sum</span>AI</span>\n'
-        '    <span class="tagline">Biomedical Research Summarizer</span>\n'
+        '    <span class="tagline">Biomedical research summarizer</span>\n'
         '  </a>\n'
         '  <nav class="topnav" aria-label="Main">\n'
         + link('/topics/', 'Topics', 'topics')
         + link('/compare', 'Compare', 'compare', 'nav-cta')
         + link('/methodology.html', 'How it works', 'how')
-        + link('/#shop', 'Study Guides', 'guides')
-        + '    <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">\U0001F319</button>\n'
+        + link('/#shop', 'Study guides', 'guides')
+        + '    <button class="theme-toggle" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>\n'
         '  </nav>\n'
         '</header>'
     )
@@ -204,11 +264,15 @@ def site_footer():
 
 
 def build_topic(t, all_topics):
-    md = t['markdown'].strip()
-    body, headings = render_markdown(md)
+    md = link_grouped(t['markdown'].strip())
+    # The writing goes on one page and the sources on the page facing it.
+    body, headings = render_markdown(md[:md.index('## Sources')])
+    sources, src_heading = render_markdown(md[md.index('## Sources'):])
+    body = number_citations(body, md)
+    headings += src_heading
     plain = section_text(md, 'In plain English')
     desc = first_sentences(plain, 155)
-    n, types, note = evidence_facts(md)
+    n, _, note = evidence_facts(md)
     url = f"{SITE}/topics/{t['slug']}.html"
     title = f"{t['title']}: what the research says | MedSumAI"
     related = [x for x in all_topics if x['slug'] != t['slug']]
@@ -226,37 +290,42 @@ def build_topic(t, all_topics):
                 {'@type': 'ListItem', 'position': 2, 'name': 'Topics', 'item': SITE + '/topics/'},
                 {'@type': 'ListItem', 'position': 3, 'name': t['title'], 'item': url}]},
         ]}, ensure_ascii=False).replace('</', '<\\/')
-    badges = [f'<span class="chip">{esc(t["category"])}</span>']
-    if n:
-        badges.append(f'<span class="chip">{n} PubMed abstract{"s" if n != 1 else ""}</span>')
-    if note:
-        badges.append(f'<span class="chip chip-accent">{esc(note)}</span>')
     toc = ''.join(f'<li><a href="#{hid}">{esc(txt)}</a></li>' for hid, txt in headings)
-    rel = ''.join(f'<a class="rel-card" href="/topics/{x["slug"]}.html"><span class="rel-cat">{esc(x["category"])}</span><span class="rel-title">{esc(x["title"])}</span></a>' for x in related)
+    rel = ''.join(f'<li><a class="rel-card" href="/topics/{x["slug"]}.html"><span class="rel-title">{esc(x["title"])}</span><span class="rel-cat">{esc(x["category"])}</span>{ev_strip(x["markdown"])}</a></li>' for x in related)
     q = esc(t['query'])
     page = head(title, desc, url, f'  <script type="application/ld+json">{ld}</script>\n') + f'''
 <body>
 {site_header('topics')}
-<main id="main" class="page-wrap topic">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>›</span> <a href="/topics/">Topics</a> <span>›</span> <span aria-current="page">{esc(t["title"])}</span></nav>
-  <span class="page-label">What the research says</span>
-  <h1>{esc(t["title"])}</h1>
-  <div class="badges">{"".join(badges)}</div>
-  <p class="byline">AI summary of PubMed abstracts, written for {esc({"high_school": "high school", "undergrad": "college undergraduate", "premed": "pre-med"}.get(t.get("level", "undergrad"), "college undergraduate"))} readers. Generated {pretty_date(t["generated"])}. Research keeps changing: check the linked sources.</p>
-  <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul>{toc}</ul></nav>
-  <article class="summary">
+<main id="main" class="topic" data-trace>
+  <div class="cover page-cover">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/topics/">Topics</a><span aria-current="page">{esc(t["title"])}</span></nav>
+    <h1>{esc(t["title"])}</h1>
+    <p class="basis">{ev_strip(md)}<span>{f"{n} PubMed abstract{'s' if n != 1 else ''}. " if n else ""}{esc(note or "")}</span></p>
+    <p class="byline">AI summary of PubMed abstracts, written for {esc({"high_school": "high school", "undergrad": "college undergraduate", "premed": "pre-med"}.get(t.get("level", "undergrad"), "college undergraduate"))} readers. Generated {pretty_date(t["generated"])}. Research keeps changing: check the linked sources.</p>
+    <nav class="toc" aria-label="On this page"><ul>{toc}</ul></nav>
+  </div>
+  <div class="facing">
+    <article class="translation summary">
 {body}
-  </article>
-  <section class="cta" aria-labelledby="cta-h">
-    <h2 id="cta-h">Go deeper on this topic</h2>
-    <p>Get a fresh summary at your reading level, ask follow-up questions, make flashcards and export them to Anki. You can also paste a PubMed link, PMID or DOI.</p>
-    <form action="/" method="get" class="cta-form">
-      <label class="sr-only" for="topic-q">Research topic or paper</label>
-      <input id="topic-q" name="topic" type="text" value="{q}" maxlength="200"/>
-      <button type="submit" class="btn">Summarize →</button>
+    </article>
+    <section class="original" aria-labelledby="sources"><div class="sources-panel">
+{sources}
+    </div></section>
+  </div>
+  <section class="band cta" aria-labelledby="cta-h">
+    <div>
+      <h2 id="cta-h">Go deeper on this topic</h2>
+      <p>Get a fresh summary at your reading level, ask follow-up questions, make flashcards and export them to Anki. You can also paste a PubMed link, PMID or DOI.</p>
+    </div>
+    <form action="/" method="get" class="ask cta-form">
+      <div class="ask-field">
+        <label for="topic-q">Research topic or paper</label>
+        <input id="topic-q" name="topic" type="text" value="{q}" maxlength="200"/>
+      </div>
+      <button type="submit" class="btn">Explain it</button>
     </form>
   </section>
-  <section aria-labelledby="rel-h"><h2 id="rel-h" class="small-h">More topics</h2><div class="rel-grid">{rel}</div></section>
+  <section class="band related" aria-labelledby="rel-h"><h2 id="rel-h">More topics</h2><ul class="rel-list">{rel}</ul></section>
 </main>
 {site_footer()}
 </body>
@@ -278,12 +347,11 @@ def build_index(topics):
     cards = ''
     for t in sorted(topics, key=lambda x: x['title']):
         snippet = first_sentences(section_text(t['markdown'], 'In plain English'), 170)
-        n, _, note = evidence_facts(t['markdown'])
+        n, _, _ = evidence_facts(t['markdown'])
         cards += f'''<a class="topic-card" href="/topics/{t["slug"]}.html" data-cat="{esc(t["category"])}" data-search="{esc(search_blob(t, snippet))}">
-  <span class="rel-cat">{esc(t["category"])}</span>
   <span class="card-title">{esc(t["title"])}</span>
   <span class="card-snip">{esc(snippet)}</span>
-  <span class="card-meta">{(str(n) + " abstracts · ") if n else ""}{esc(pretty_date(t["generated"]))}</span>
+  <span class="card-meta">{ev_strip(t["markdown"])}<span>{(str(n) + " abstracts, ") if n else ""}{esc(pretty_date(t["generated"]))}</span><span>{esc(t["category"])}</span></span>
 </a>
 '''
     desc = 'Plain-English summaries of real medical research on common pre-med and AP Biology topics, each linked to its PubMed sources.'
@@ -319,23 +387,33 @@ def build_index(topics):
     return head('Research topics explained in plain English | MedSumAI', desc, SITE + '/topics/', f'  <script type="application/ld+json">{ld}</script>\n') + f'''
 <body>
 {site_header('topics')}
-<main id="main" class="page-wrap topic">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>›</span> <span aria-current="page">Topics</span></nav>
-  <span class="page-label">Browse</span>
-  <h1>Research topics, <em>explained.</em></h1>
-  <p class="lead">Real studies from PubMed, summarized in plain English with the sources linked. Pick a topic, or <a href="/">summarize your own</a>.</p>
-  <div class="search-row" role="search">
-    <label class="sr-only" for="topic-search">Search topics</label>
-    <input id="topic-search" type="search" placeholder="Search topics, e.g. diabetes, sleep, CRISPR" autocomplete="off" maxlength="100"/>
-    <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>×</button>
+<main id="main">
+  <div class="cover page-cover">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-current="page">Topics</span></nav>
+    <h1>Research topics, explained</h1>
+    <p class="cover-lede">Real studies from PubMed, summarized in plain English with the sources linked. Pick a topic, or <a href="/">summarize your own</a>.</p>
+    <div class="ask topic-ask" role="search">
+      <div class="ask-field">
+        <label for="topic-search">Search topics</label>
+        <input id="topic-search" type="search" placeholder="Diabetes, sleep, CRISPR" autocomplete="off" maxlength="100"/>
+        <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="pills" role="group" aria-label="Filter by category">{pills}</div>
   </div>
-  <div class="pills" role="group" aria-label="Filter by category">{pills}</div>
-  <p id="result-count" class="result-count" aria-live="polite"></p>
-  <div id="no-results" class="no-results" hidden>
-    <p>No topics match "<strong id="empty-q"></strong>" yet.</p>
-    <p><a id="empty-link" href="/">Summarize it with MedSumAI →</a> It takes about 10 seconds and links the PubMed sources.</p>
-  </div>
-  <div class="topic-grid">
+  <div class="topic-list">
+    <div class="list-head">
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <ul class="ev-key" aria-label="What the marks mean, one for each paper">
+        <li><span class="ev ev-pooled" aria-hidden="true"></span>Pooled evidence</li>
+        <li><span class="ev" aria-hidden="true"></span>Clinical trial</li>
+        <li><span class="ev ev-other" aria-hidden="true"></span>Review or other paper</li>
+      </ul>
+    </div>
+    <div id="no-results" class="no-results" hidden>
+      <p>No topics match “<strong id="empty-q"></strong>” yet.</p>
+      <p><a id="empty-link" href="/">Summarize it with MedSumAI</a>. It takes about 10 seconds and links the PubMed sources.</p>
+    </div>
 {cards}  </div>
 </main>
 {site_footer()}
@@ -343,6 +421,16 @@ def build_index(topics):
 </body>
 </html>
 '''
+
+
+def build_home(page, topics):
+    """Refresh the topic list between the topics:start and topics:end comments in index.html."""
+    by_slug = {t['slug']: t for t in topics}
+    items = ''.join(f'      <li><a href="/topics/{t["slug"]}.html"><span>{esc(t["title"])}</span>{ev_strip(t["markdown"])}</a></li>\n' for t in sorted((by_slug[s] for s in HOME_TOPICS), key=lambda x: x['title'].lower()))
+    page, n = re.subn(r'(<!-- topics:start[^>]*-->\n).*?( *<!-- topics:end -->)', lambda m: m.group(1) + items + m.group(2), page, flags=re.S)
+    if n != 1:
+        sys.exit('index.html: expected one topics:start / topics:end pair')
+    return page
 
 
 # Hand-written pages that are not generated from content/topics. Keep these here: the sitemap is rewritten on every build,
@@ -381,7 +469,10 @@ def main():
         open(os.path.join(ROOT, 'topics', t['slug'] + '.html'), 'w', encoding='utf-8').write(build_topic(t, topics))
     open(os.path.join(ROOT, 'topics', 'index.html'), 'w', encoding='utf-8').write(build_index(topics))
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(build_sitemap(topics))
-    print(f'built {len(topics)} topic pages, topics/index.html and sitemap.xml')
+    home = os.path.join(ROOT, 'index.html')
+    page = build_home(open(home, encoding='utf-8').read(), topics)
+    open(home, 'w', encoding='utf-8').write(page)
+    print(f'built {len(topics)} topic pages, topics/index.html, sitemap.xml and the home page list')
 
 
 if __name__ == '__main__':
