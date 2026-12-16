@@ -66,15 +66,28 @@ const MAX_SENTENCE = 900;
 const plain = (s) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim();
 const sentencesOf = (abstract) => abstract.split(/(?<!\b(?:vs|al|approx|Fig|e\.g|i\.e)\.)(?<=[.!?])\s+(?=[A-Z0-9(])/);
 
+// Background and aim sentences say what a study set out to do, so they are never shown as proof.
+const SETUP = /^(BACKGROUND|INTRODUCTION|OBJECTIVES?|AIMS?|PURPOSE|CONTEXT|RATIONALE|IMPORTANCE)\b/;
+function provingSentences(abstract) {
+  let setup = false;
+  return sentencesOf(abstract).map((s) => {
+    const label = s.match(/^([A-Z][A-Z0-9 &/,()-]*): /);
+    if (label) setup = SETUP.test(label[1]);
+    return setup ? '' : s;
+  });
+}
+
 export function findSentence(abstract, quote) {
   if (typeof quote !== 'string') return '';
   const wanted = plain(quote).replace(/^["'.… ]+|["'.… ]+$/g, '');
   // A few words would match almost anywhere and prove nothing.
   if (wanted.split(' ').length < 5) return '';
-  const all = sentencesOf(String(abstract || ''));
+  const all = provingSentences(String(abstract || ''));
   for (const size of [1, 2]) {
     for (let i = 0; i + size <= all.length; i++) {
-      const passage = all.slice(i, i + size).join(' ');
+      const part = all.slice(i, i + size);
+      if (part.includes('')) continue;
+      const passage = part.join(' ');
       if (plain(passage).includes(wanted)) return text(passage, MAX_SENTENCE);
     }
   }

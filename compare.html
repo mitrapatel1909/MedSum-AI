@@ -652,7 +652,7 @@
       if (!differs) { note.classList.add('hidden'); note.textContent = ''; return; }
       const seen = [];
       papers.forEach(p => { const t = field(p, 'study_type'); if (t && !seen.includes(t)) seen.push(t); });
-      note.textContent = `These papers use different study designs (${seen.join(', ')}). A randomized trial and an observational study answer different questions, so read their findings with that in mind.`;
+      note.textContent = `These papers use different study designs (${seen.join(', ')}). Study design affects what a paper can show, so read their findings with that in mind.`;
       note.classList.remove('hidden');
     }
 

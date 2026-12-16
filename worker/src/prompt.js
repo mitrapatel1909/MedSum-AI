@@ -152,7 +152,7 @@ Rules you must follow:
 - Be precise and concise; every cell is read in a comparison table.
 - Never give personal medical advice.
 - Do not turn an association from an observational study into cause and effect. Say "was linked to", not "caused".
-- For every agreement and disagreement, give in quotes one sentence, or part of a sentence, from each paper's abstract that supports it. Copy it word for word, at least five words, with no changes and nothing left out in the middle.
+- For every agreement and disagreement, give in quotes one sentence, or part of a sentence, from each paper's abstract that supports it. Copy it word for word, at least five words, with no changes and nothing left out in the middle. Quote the sentence that shows the point, from the results, conclusions or methods. Never quote a background or objective sentence.
 - For every disagreement, give in why one sentence on a difference in design, population, dose or outcome measure stated in the abstracts that could explain it. Use an empty string if the abstracts suggest none.
 - For every agreement and disagreement, list in pmids the PMID of each paper that point rests on. Use only PMIDs that appear in <articles>, and keep PMIDs and citations out of the point text. An agreement rests on at least two papers.
 - Return ONLY valid JSON — no markdown fences, no commentary, no text before or after the JSON.

@@ -294,7 +294,7 @@ Rules you must follow:
 - Be precise and concise; every cell is read in a comparison table.
 - Never give personal medical advice.
 - Do not turn an association from an observational study into cause and effect. Say "was linked to", not "caused".
-- For every agreement and disagreement, give in quotes one sentence, or part of a sentence, from each paper's abstract that supports it. Copy it word for word, at least five words, with no changes and nothing left out in the middle.
+- For every agreement and disagreement, give in quotes one sentence, or part of a sentence, from each paper's abstract that supports it. Copy it word for word, at least five words, with no changes and nothing left out in the middle. Quote the sentence that shows the point, from the results, conclusions or methods. Never quote a background or objective sentence.
 - For every disagreement, give in why one sentence on a difference in design, population, dose or outcome measure stated in the abstracts that could explain it. Use an empty string if the abstracts suggest none.
 - For every agreement and disagreement, list in pmids the PMID of each paper that point rests on. Use only PMIDs that appear in <articles>, and keep PMIDs and citations out of the point text. An agreement rests on at least two papers.
 - Return ONLY valid JSON \u2014 no markdown fences, no commentary, no text before or after the JSON.
@@ -393,14 +393,25 @@ function pmidsIn(v) {
 var MAX_SENTENCE = 900;
 var plain = (s) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―−]/g, "-").replace(/\s+/g, " ").trim();
 var sentencesOf = (abstract) => abstract.split(/(?<!\b(?:vs|al|approx|Fig|e\.g|i\.e)\.)(?<=[.!?])\s+(?=[A-Z0-9(])/);
+var SETUP = /^(BACKGROUND|INTRODUCTION|OBJECTIVES?|AIMS?|PURPOSE|CONTEXT|RATIONALE|IMPORTANCE)\b/;
+function provingSentences(abstract) {
+  let setup = false;
+  return sentencesOf(abstract).map((s) => {
+    const label = s.match(/^([A-Z][A-Z0-9 &/,()-]*): /);
+    if (label) setup = SETUP.test(label[1]);
+    return setup ? "" : s;
+  });
+}
 function findSentence(abstract, quote) {
   if (typeof quote !== "string") return "";
   const wanted = plain(quote).replace(/^["'.… ]+|["'.… ]+$/g, "");
   if (wanted.split(" ").length < 5) return "";
-  const all = sentencesOf(String(abstract || ""));
+  const all = provingSentences(String(abstract || ""));
   for (const size of [1, 2]) {
     for (let i = 0; i + size <= all.length; i++) {
-      const passage = all.slice(i, i + size).join(" ");
+      const part = all.slice(i, i + size);
+      if (part.includes("")) continue;
+      const passage = part.join(" ");
       if (plain(passage).includes(wanted)) return text(passage, MAX_SENTENCE);
     }
   }

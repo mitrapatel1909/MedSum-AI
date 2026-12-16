@@ -537,6 +537,10 @@ test('compare quotes: only real abstract sentences are shown, in full', async ()
   assert.equal(findSentence(abstract, 'Drug A reduced deaths compared with placebo'), '');
   assert.equal(findSentence(abstract, 'did not reduce'), '');
   assert.match(findSentence(abstract, 'both groups vs. 12 at baseline'), /^Pain scores fell/);
+  const labelled = 'BACKGROUND: The therapy is designed to raise hemoglobin levels. It edits one gene in stem cells. RESULTS: Hemoglobin levels rose in every treated patient.';
+  assert.equal(findSentence(labelled, 'designed to raise hemoglobin levels'), '');
+  assert.equal(findSentence(labelled, 'It edits one gene in stem cells'), '');
+  assert.equal(findSentence(labelled, 'Hemoglobin levels rose in every treated patient'), 'RESULTS: Hemoglobin levels rose in every treated patient.');
 
   const articles = [
     { pmid: '1', title: 'A', abstract, studyType: 'Clinical trial', subjects: 'Humans' },
