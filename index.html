@@ -479,16 +479,18 @@
     .result-content .rs-body p:last-child { margin-bottom: 0; }
     .result-content .rs-body ul, .result-content .rs-body ol { padding-left: 1.15rem; margin-bottom: 0; font-size: 0.9rem; line-height: 1.65; }
     .result-content .rs-body li { margin-bottom: 0.45rem; }
-    .result-content .rs-plain .rs-body { font-family: 'DM Serif Display', serif; padding: 1.1rem 1.25rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 0 12px 12px 0; }
-    .result-content .rs-plain .rs-body p { font-size: 1.15rem; line-height: 1.6; }
+    .result-content .rs-plain .rs-body { padding: 1.1rem 1.25rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 0 12px 12px 0; }
+    .result-content .rs-plain .rs-body p { font-size: 1.05rem; line-height: 1.7; }
     .result-content .rs-findings .rs-body ul, .result-content .rs-findings .rs-body ol { list-style: none; padding: 0; counter-reset: finding; display: flex; flex-direction: column; gap: 0.6rem; }
     .result-content .rs-findings .rs-body li { counter-increment: finding; position: relative; margin: 0; padding: 0.8rem 1rem 0.8rem 3.1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; font-size: 0.93rem; line-height: 1.65; }
     .result-content .rs-findings .rs-body li::before { content: counter(finding); position: absolute; left: 0.85rem; top: 0.8rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-    .result-content .rs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.4rem; }
+    .result-content .rs-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.4rem; }
     .result-content .rs-grid .rs-card { margin: 0; padding: 1.1rem 1.15rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
     .result-content .rs-grid .rs-card:only-child { grid-column: 1 / -1; }
     .result-content .rs-limits { border-color: color-mix(in srgb, #d97706 35%, var(--border)) !important; background: color-mix(in srgb, #d97706 6%, var(--card)) !important; }
     .result-content .rs-limits .rs-title::before { background: #d97706; }
+    .result-content a.rs-cite { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem; margin-left: 0.1rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 6px; font: 500 0.7rem 'DM Mono', monospace; line-height: 1; vertical-align: 0.1em; color: var(--accent); }
+    .result-content a.rs-cite:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
     .result-content .rs-evidence-note { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
     .result-content .rs-sources-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
     .result-content .src-card { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
@@ -1770,6 +1772,19 @@
     main.appendChild(meta); li.appendChild(main);
     return li;
   }
+  // Show "PMID 12345678" links as small numbers that match the source list underneath.
+  function rsNumberCitations(host, papers) {
+    const byUrl = new Map(papers.filter(p => p.url).map(p => [p.url, p]));
+    host.querySelectorAll('.rs-body a[href]').forEach(a => {
+      const p = byUrl.get(a.getAttribute('href'));
+      const id = a.textContent.match(/^PMID (\d+)$/);
+      if (!p || !id) return;
+      a.className = 'rs-cite';
+      a.textContent = p.n;
+      a.title = 'PMID ' + id[1] + ': ' + p.title;
+      a.setAttribute('aria-label', 'Source ' + p.n + ', PMID ' + id[1]);
+    });
+  }
   function buildEmptyState(kind, message) {
     const box = rsEl('div', 'rs-empty');
     box.appendChild(rsEl('div', 'rs-empty-icon', '🔍'));
@@ -1829,6 +1844,7 @@
     } else if (text('sources')) {
       host.appendChild(rsCard('sources', rsBody(text('sources'))));
     }
+    rsNumberCitations(host, src.papers);
     return 'dashboard';
   }
 

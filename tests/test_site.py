@@ -362,6 +362,8 @@ with sync_playwright() as p:
     check('18 study mix chips come from the sources', 'meta-analysis' in h.inner_text('#resultContent .rs-meta') and 'randomized controlled trial' in h.inner_text('#resultContent .rs-meta'))
     first = h.locator('.src-card').first.text_content()
     check('18 one evidence card per source with journal and study design', h.locator('.src-card').count() == 3 and 'Journal A, 2023' in first and 'Meta-analysis' in first, first)
+    cite = h.locator('#resultContent .rs-body a.rs-cite')
+    check('18 citations show as source numbers and still link to PubMed', cite.count() == 1 and cite.first.inner_text() == '1' and cite.first.get_attribute('href') == 'https://pubmed.ncbi.nlm.nih.gov/11111111/' and 'PMID 11111111' in cite.first.get_attribute('aria-label'))
     check('18 PubMed links open in a new tab without opener access', h.locator('#resultContent a.src-link[href^="https://pubmed.ncbi.nlm.nih.gov/"]').count() == 2 and h.evaluate("[...document.querySelectorAll('#resultContent a[href]')].every(a => a.target === '_blank' && /noopener/.test(a.rel))"))
     check('18 source titles are plain text and unsafe links are never rendered as links', h.locator('#resultContent img').count() == 0 and h.locator('#resultContent a[href^="javascript"]').count() == 0 and h.locator('.src-card').nth(2).locator('a').count() == 0)
     check('18 the Copy button still copies the visible text', 'key findings' in h.evaluate("document.getElementById('resultContent').innerText").lower())
