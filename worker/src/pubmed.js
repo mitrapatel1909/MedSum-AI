@@ -120,6 +120,9 @@ async function esearch(term, retmax, common, fetchImpl) {
   return (json && json.esearchresult && json.esearchresult.idlist) || [];
 }
 
+// Some records, mostly non-English ones, carry a placeholder instead of a title.
+const hasTitle = (a) => a.title !== '' && !/^\[not available\]\.?$/i.test(a.title);
+
 export async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, maxArticles = 8, strongCount = 4, now = new Date() } = {}) {
   const common = `tool=medsumai&email=${encodeURIComponent('hello@medsumai.com')}${apiKey ? `&api_key=${encodeURIComponent(apiKey)}` : ''}`;
   const term = cleanTerm(topic);
@@ -136,7 +139,7 @@ export async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), a
   const fetchUrl = `${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(',')}&${common}`;
   const fres = await getWithRetry(fetchUrl, fetchImpl);
   // Checked again on the records themselves, in case the search index lags behind a retraction.
-  const articles = parseArticles(await fres.text()).filter((a) => !a.retracted);
+  const articles = parseArticles(await fres.text()).filter((a) => !a.retracted && hasTitle(a));
   // Stronger evidence that is on topic goes first (in PubMed's relevance order), then the ordinary results.
   const byPmid = new Map(articles.map((a) => [a.pmid, a]));
   const top = strongIds.map((id) => byPmid.get(id)).filter((a) => a && onTopic(a, term)).slice(0, strongCount);

@@ -520,3 +520,12 @@ test('retracted papers: left out of searches and flagged on records', async () =
   assert.equal(terms.length, 2);
   for (const t of terms) assert.match(t, /NOT "retracted publication"\[pt\]$/);
 });
+
+test('searches skip records with no real title', async () => {
+  const { searchPubMed } = await import('../src/pubmed.js');
+  const rec = (id, title) => `<PubmedArticle><PMID>${id}</PMID><ArticleTitle>${title}</ArticleTitle><AbstractText>Asthma text.</AbstractText></PubmedArticle>`;
+  const fetchImpl = async (url) => String(url).includes('efetch.fcgi')
+    ? new Response(rec('1', '[Not Available].') + rec('2', 'Asthma care') + rec('3', ''))
+    : Response.json({ esearchresult: { idlist: ['1', '2', '3'] } });
+  assert.deepEqual((await searchPubMed('asthma', { fetchImpl })).map((a) => a.pmid), ['2']);
+});

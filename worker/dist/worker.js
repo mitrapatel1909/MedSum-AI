@@ -85,6 +85,7 @@ async function esearch(term, retmax, common, fetchImpl) {
   const json2 = await res.json();
   return json2 && json2.esearchresult && json2.esearchresult.idlist || [];
 }
+var hasTitle = (a) => a.title !== "" && !/^\[not available\]\.?$/i.test(a.title);
 async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, maxArticles = 8, strongCount = 4, now = /* @__PURE__ */ new Date() } = {}) {
   const common = `tool=medsumai&email=${encodeURIComponent("hello@medsumai.com")}${apiKey ? `&api_key=${encodeURIComponent(apiKey)}` : ""}`;
   const term = cleanTerm(topic);
@@ -100,7 +101,7 @@ async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, 
   if (!ids.length) return [];
   const fetchUrl = `${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(",")}&${common}`;
   const fres = await getWithRetry(fetchUrl, fetchImpl);
-  const articles = parseArticles(await fres.text()).filter((a) => !a.retracted);
+  const articles = parseArticles(await fres.text()).filter((a) => !a.retracted && hasTitle(a));
   const byPmid = new Map(articles.map((a) => [a.pmid, a]));
   const top = strongIds.map((id) => byPmid.get(id)).filter((a) => a && onTopic(a, term)).slice(0, strongCount);
   const rest = general.value.map((id) => byPmid.get(id)).filter((a) => a && !top.includes(a));
