@@ -344,7 +344,8 @@ with sync_playwright() as p:
     # 17. homepage hierarchy: three tasks, Compare in the nav, topics grouped by category
     h = ctx.new_page()
     h.goto(f'http://127.0.0.1:{PORT}/index.html')
-    check('17 three task cards (understand, compare, explore)', h.locator('.task-card').count() == 3 and h.locator('.task-card[href="/compare"]').count() == 1 and h.locator('.task-card[href="/topics/"]').count() == 1)
+    check('17 one search box, above the two other tasks', h.locator('#topicInput').count() == 1 and h.evaluate("!!(document.getElementById('understand').compareDocumentPosition(document.querySelector('.task-grid')) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check('17 two task cards (compare, explore) and no scrolling banners', h.locator('.task-card').count() == 2 and h.locator('.marquee, .scroll-text-section').count() == 0 and h.locator('.task-card[href="/compare"]').count() == 1 and h.locator('.task-card[href="/topics/"]').count() == 1)
     check('17 Compare is a prominent nav item', h.locator('nav.topnav a.nav-cta[href="/compare"]').count() == 1)
     check('17 only a handful of featured topics are shown up front', h.locator('.examples > .pill').count() == 6)
     check('17 category browser starts closed', not h.is_visible('#topicsDropdown'))

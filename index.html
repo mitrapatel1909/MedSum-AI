@@ -277,67 +277,6 @@
  
     @keyframes spin { to { transform: rotate(360deg); } }
  
-    /* Marquee */
-    .marquee {
-      overflow: hidden;
-      padding: 1.2rem 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      position: relative;
-      z-index: 1;
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    }
- 
-    .marquee-track {
-      display: flex;
-      gap: 2.5rem;
-      white-space: nowrap;
-      will-change: transform;
-      animation: slide 32s linear infinite;
-    }
- 
-    @keyframes slide {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
- 
-    .marquee-item {
-      font-family: 'DM Serif Display', serif;
-      font-style: italic;
-      font-size: 0.95rem;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
- 
-    .marquee-sep {
-      color: var(--accent);
-      flex-shrink: 0;
-      font-size: 0.8rem;
-    }
- 
-    /* Scroll text path */
-    .scroll-text-section {
-      padding: 2rem 0;
-      position: relative;
-      z-index: 1;
-      overflow: hidden;
-    }
- 
-    .scroll-text-section svg {
-      width: 100%;
-      height: 80px;
-    }
- 
-    .scroll-text-section text {
-      font-family: 'DM Mono', monospace;
-      font-size: 14px;
-      fill: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.2em;
-      opacity: 0.5;
-    }
- 
     /* Button shimmer */
     button { position: relative; overflow: hidden; }
  
@@ -441,10 +380,9 @@
     .shop-card-objectives li::before { content: "✓"; color: var(--accent); font-size: 0.72rem; margin-top: 0.1rem; flex-shrink: 0; }
 
     /* ── Task cards, topic browser, skeleton ── */
-    .task-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+    .task-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
     .task-card { display: flex; flex-direction: column; gap: 0.45rem; padding: 1.15rem 1.2rem 1.05rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; text-decoration: none; color: var(--ink); transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
     .task-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
-    .task-card.primary { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
     .task-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); margin-bottom: 0.15rem; }
     .task-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; line-height: 1.25; }
     .task-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.55; flex: 1; }
@@ -561,27 +499,6 @@
     </div>
   </section>
 
-  <div class="task-grid" role="group" aria-label="What would you like to do?">
-    <a class="task-card primary" href="#understand" onclick="focusSearch(event)">
-      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
-      <span class="task-title">Understand a research paper</span>
-      <span class="task-desc">Paste a PubMed link, PMID or DOI, or enter a topic.</span>
-      <span class="task-go">Start here ↓</span>
-    </a>
-    <a class="task-card" href="/compare">
-      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M6.5 9h0M17.5 9h0M6.5 13h0M17.5 13h0"/></svg></span>
-      <span class="task-title">Compare multiple studies</span>
-      <span class="task-desc">Compare 2–5 papers and see where they agree and differ.</span>
-      <span class="task-go">Open Compare →</span>
-    </a>
-    <a class="task-card" href="/topics/">
-      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-      <span class="task-title">Explore research topics</span>
-      <span class="task-desc">Browse curated, pre-written summaries of high-interest topics.</span>
-      <span class="task-go">Browse topics →</span>
-    </a>
-  </div>
-
   <section class="search-box" id="understand" aria-labelledby="searchHeading">
     <h2 class="search-heading" id="searchHeading">Understand a research paper</h2>
     <label class="search-label" for="topicInput">Paste a PubMed link, PMID or DOI, or enter a topic.</label>
@@ -696,6 +613,21 @@
           </div>
     </div>
   </section>
+
+  <div class="task-grid" role="group" aria-label="What would you like to do?">
+    <a class="task-card" href="/compare">
+      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M6.5 9h0M17.5 9h0M6.5 13h0M17.5 13h0"/></svg></span>
+      <span class="task-title">Compare multiple studies</span>
+      <span class="task-desc">Compare 2–5 papers and see where they agree and differ.</span>
+      <span class="task-go">Open Compare →</span>
+    </a>
+    <a class="task-card" href="/topics/">
+      <span class="task-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+      <span class="task-title">Explore research topics</span>
+      <span class="task-desc">Browse curated, pre-written summaries of high-interest topics.</span>
+      <span class="task-go">Browse topics →</span>
+    </a>
+  </div>
 
   <!-- Demo preview: shows a real sample summary so first-time visitors know what to expect -->
   <div class="demo-preview" id="demoPreview">
@@ -843,42 +775,6 @@
   </div>
 </div>
 
-<!-- Marquee Ticker -->
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track" id="marqueeTrack">
-    <span class="marquee-item">35M+ PubMed Articles</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">Evidence Snapshots</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">Cited Sources Every Time</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">Anki Flashcard Export</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">Free Study Guides</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">No Signup Needed</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">Pre-Med Level Summaries</span>
-    <span class="marquee-sep">✦</span>
-    <span class="marquee-item">Follow-Up Chat</span>
-    <span class="marquee-sep">✦</span>
-  </div>
-</div>
- 
-<!-- Scroll Text Path -->
-<div class="scroll-text-section" id="scrollTextSection" aria-hidden="true">
-  <svg viewBox="0 0 1000 80" preserveAspectRatio="none">
-    <defs>
-      <path id="scrollCurve" d="M 40 50 Q 260 -10, 500 50 T 960 50" fill="none"/>
-    </defs>
-    <text>
-      <textPath id="scrollText" href="#scrollCurve">
-        SUMMARIZE ✦ RESEARCH ✦ DISCOVER ✦ LEARN ✦ EXPLORE ✦ UNDERSTAND ✦ SUMMARIZE ✦ RESEARCH ✦ DISCOVER ✦
-      </textPath>
-    </text>
-  </svg>
-</div>
- 
 <!-- Shop Section -->
 <section class="shop-section" id="shop">
   <div class="shop-inner">
@@ -1015,7 +911,7 @@
           Who built MedSumAI?
           <span class="faq-icon">+</span>
         </button>
-        <div class="faq-answer"><div class="faq-answer-inner">MedSumAI was built by a high school student who wanted to make biomedical research easier to access and understand — for students, patients, and anyone curious about the science behind medicine. You can find the project's code on <a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank">GitHub</a>.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">MedSumAI was built by a high school student who wanted to make biomedical research easier to access and understand — for students and anyone curious about the science behind medicine. You can find the project's code on <a href="https://github.com/mitrapatel1909/MedSum-AI" target="_blank">GitHub</a>.</div></div>
       </div>
     </div>
   </div>
@@ -1603,12 +1499,6 @@
     tab.classList.add('active'); tab.setAttribute('aria-pressed', 'true');
     document.getElementById(tab.getAttribute('aria-controls')).classList.add('active');
   }
-  function focusSearch(e) {
-    if (e) e.preventDefault();
-    document.getElementById('understand').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    document.getElementById('topicInput').focus({ preventScroll: true });
-  }
- 
   // ── MAIN SEARCH ───────────────────────────────────────────────
   const API_BASE = 'https://api.medsumai.com';
   const WEBHOOK_URL = API_BASE + '/summarize';
@@ -2142,29 +2032,6 @@
   // ── FRAMER ANIMATIONS ──────────────────────────────────────────
  
   // Hero orbit - CSS handles rotation now
- 
-  // Marquee clone for seamless loop
-  (function() {
-    const track = document.getElementById('marqueeTrack');
-    if (track) track.innerHTML += track.innerHTML;
-  })();
- 
-  // Scroll-reactive text path
-  (function() {
-    const section = document.getElementById('scrollTextSection');
-    const textPath = document.getElementById('scrollText');
-    if (!section || !textPath) return;
-    let current = 0;
-    function animateScroll() {
-      const rect = section.getBoundingClientRect();
-      const progress = 1 - (rect.top / window.innerHeight);
-      const target = Math.max(0, Math.min(1, progress)) * 60;
-      current += (target - current) * 0.08;
-      textPath.setAttribute('startOffset', -current + '%');
-      requestAnimationFrame(animateScroll);
-    }
-    animateScroll();
-  })();
  
   // Shop card stagger-in
   (function() {
