@@ -99,9 +99,9 @@ export function validTopic(t) {
 }
 
 async function callOpenAI(env, messages, maxTokens, fetchImpl = fetch) {
-  const model = env.MODEL || 'gpt-5-mini';
+  const model = env.MODEL || 'gpt-6-luna';
   const payload = { model, messages, max_completion_tokens: maxTokens };
-  if (/^(gpt-5|o\d)/.test(model)) payload.reasoning_effort = env.REASONING_EFFORT || 'minimal';
+  if (/^(gpt-[56]|o\d)/.test(model)) payload.reasoning_effort = env.REASONING_EFFORT || 'none';
   const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },

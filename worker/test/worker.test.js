@@ -68,8 +68,8 @@ test('summarize: happy path returns markdown with verified sources, calls OpenAI
   const oa = f.calls.filter((c) => c.url.includes('openai'));
   assert.equal(oa.length, 1);
   const payload = JSON.parse(oa[0].init.body);
-  assert.equal(payload.model, 'gpt-5-mini');
-  assert.equal(payload.reasoning_effort, 'minimal');
+  assert.equal(payload.model, 'gpt-6-luna');
+  assert.equal(payload.reasoning_effort, 'none');
   assert.match(payload.messages[1].content, /pre-med or medical student/);
   assert.equal(oa[0].init.headers.Authorization, 'Bearer sk-test');
 });
