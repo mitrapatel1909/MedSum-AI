@@ -115,6 +115,8 @@ async function callOpenAI(env, messages, maxTokens, fetchImpl = fetch) {
   return text;
 }
 
+const RETRACTED_WARNING = '**Warning: this paper has been retracted.** PubMed marks it as withdrawn, so do not rely on or cite its findings. The summary below only describes what the original abstract claimed.';
+
 async function handleSummarize(request, env, deps) {
   const { body, error } = await readBody(request);
   if (error) return json(request, 400, { error });
@@ -186,7 +188,9 @@ async function runSummary({ env, deps, topic, paper, level }, emit = () => {}) {
   emit({ stage: 'write' });
   try {
     const text = await callOpenAI(env, buildSummaryMessages(paper ? `one specific paper (PMID ${articles[0].pmid}): ${articles[0].title}` : topic, articles, level), 1800, deps.fetchImpl);
-    return { markdown: assembleSummary(text, articles) };
+    const summary = assembleSummary(text, articles);
+    // Only a pasted paper can be retracted here (searches leave them out). Say so above everything else.
+    return { markdown: articles[0].retracted ? `${RETRACTED_WARNING}\n\n${summary}` : summary };
   } catch {
     return { status: 502, error: 'The summarizer is temporarily unavailable. Please try again in a few minutes.' };
   }
@@ -252,6 +256,9 @@ async function handleCompare(request, env, deps) {
     return json(request, 502, { error: 'PubMed is not responding right now. Please try again shortly.' });
   }
   if (articles.length < 2) return json(request, 400, { error: 'Could not retrieve abstracts for enough of the selected papers. Please try different papers.' });
+
+  const withdrawn = articles.find((a) => a.retracted);
+  if (withdrawn) return json(request, 400, { error: `PubMed marks PMID ${withdrawn.pmid} as retracted. Please choose a different paper.` });
 
   let rawJson;
   try {

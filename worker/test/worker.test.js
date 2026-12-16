@@ -173,7 +173,7 @@ test('searchPubMed: evidence-pass results come first, duplicates removed, one ef
   assert.deepEqual(efetchIds(f), ['11111111', '22222222']);
   assert.equal(f.calls.filter((c) => c.url.includes('efetch.fcgi')).length, 1);
   // the evidence pass asks for pooled analyses and trials from the last 10 years
-  const strongCall = f.calls.find((c) => decodeURIComponent(c.url).includes('[pt]'));
+  const strongCall = f.calls.find((c) => decodeURIComponent(c.url).includes('meta-analysis[pt]'));
   const q = decodeURIComponent(strongCall.url);
   assert.match(q, /meta-analysis\[pt\]/);
   assert.match(q, /randomized controlled trial\[pt\]/);
@@ -501,4 +501,22 @@ test('off-topic trials and reviews are not moved to the top', async () => {
   assert.equal(onTopic(about('Luspatercept in thalassemia'), 'CRISPR sickle cell disease'), false);
   assert.equal(onTopic(about('Vaccination outcomes'), 'vaccines'), true);
   assert.equal(onTopic(about('Preventing strokes in sickle cell disease', 'Pain crises were recorded.'), 'CRISPR sickle cell disease'), false);
+});
+
+test('retracted papers: left out of searches and flagged on records', async () => {
+  const { searchPubMed, parseArticles } = await import('../src/pubmed.js');
+  const rec = (id, type) => `<PubmedArticle><PMID>${id}</PMID><ArticleTitle>Asthma ${id}</ArticleTitle><AbstractText>Asthma text.</AbstractText><PublicationType>${type}</PublicationType></PubmedArticle>`;
+  const xml = rec('1', 'Retracted Publication') + rec('2', 'Journal Article');
+  assert.deepEqual(parseArticles(xml).map((a) => a.retracted), [true, false]);
+  const terms = [];
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith('efetch.fcgi')) return new Response(xml);
+    terms.push(u.searchParams.get('term'));
+    return Response.json({ esearchresult: { idlist: ['1', '2'] } });
+  };
+  const out = await searchPubMed('asthma', { fetchImpl });
+  assert.deepEqual(out.map((a) => a.pmid), ['2']);
+  assert.equal(terms.length, 2);
+  for (const t of terms) assert.match(t, /NOT "retracted publication"\[pt\]$/);
 });

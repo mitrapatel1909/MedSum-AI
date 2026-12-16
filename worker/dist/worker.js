@@ -50,6 +50,7 @@ function parseArticles(xml) {
       journal,
       year,
       studyType: classifyStudy(pubTypes),
+      retracted: pubTypes.includes("Retracted Publication"),
       url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`
     });
   }
@@ -68,6 +69,7 @@ async function getWithRetry(url, fetchImpl) {
   throw new Error(`PubMed request failed (${lastStatus})`);
 }
 var STRONG_FILTER = "(meta-analysis[pt] OR systematic review[pt] OR randomized controlled trial[pt])";
+var NOT_RETRACTED = 'NOT "retracted publication"[pt]';
 function cleanTerm(topic) {
   return topic.replace(/[\[\]()]/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -89,8 +91,8 @@ async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, 
   if (!term) return [];
   const since = now.getUTCFullYear() - 10;
   const [strong, general] = await Promise.allSettled([
-    esearch(`(${term}) AND ${STRONG_FILTER} AND ("${since}"[dp] : "3000"[dp])`, strongCount * 3, common, fetchImpl),
-    esearch(term, 10, common, fetchImpl)
+    esearch(`(${term}) AND ${STRONG_FILTER} AND ("${since}"[dp] : "3000"[dp]) ${NOT_RETRACTED}`, strongCount * 3, common, fetchImpl),
+    esearch(`(${term}) ${NOT_RETRACTED}`, 10, common, fetchImpl)
   ]);
   if (general.status === "rejected") throw general.reason;
   const strongIds = strong.status === "fulfilled" ? strong.value : [];
@@ -98,7 +100,7 @@ async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), apiKey, 
   if (!ids.length) return [];
   const fetchUrl = `${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(",")}&${common}`;
   const fres = await getWithRetry(fetchUrl, fetchImpl);
-  const articles = parseArticles(await fres.text());
+  const articles = parseArticles(await fres.text()).filter((a) => !a.retracted);
   const byPmid = new Map(articles.map((a) => [a.pmid, a]));
   const top = strongIds.map((id) => byPmid.get(id)).filter((a) => a && onTopic(a, term)).slice(0, strongCount);
   const rest = general.value.map((id) => byPmid.get(id)).filter((a) => a && !top.includes(a));
@@ -706,6 +708,7 @@ async function callOpenAI(env, messages, maxTokens, fetchImpl = fetch) {
   if (!text2 || !text2.trim()) throw new Error("OpenAI returned no text");
   return text2;
 }
+var RETRACTED_WARNING = "**Warning: this paper has been retracted.** PubMed marks it as withdrawn, so do not rely on or cite its findings. The summary below only describes what the original abstract claimed.";
 async function handleSummarize(request, env, deps) {
   const { body, error } = await readBody(request);
   if (error) return json(request, 400, { error });
@@ -772,7 +775,10 @@ I could not find PubMed abstracts for **${topic.replace(/[*_`<>[\]]/g, "")}**. T
   emit({ stage: "write" });
   try {
     const text2 = await callOpenAI(env, buildSummaryMessages(paper ? `one specific paper (PMID ${articles[0].pmid}): ${articles[0].title}` : topic, articles, level), 1800, deps.fetchImpl);
-    return { markdown: assembleSummary(text2, articles) };
+    const summary = assembleSummary(text2, articles);
+    return { markdown: articles[0].retracted ? `${RETRACTED_WARNING}
+
+${summary}` : summary };
   } catch {
     return { status: 502, error: "The summarizer is temporarily unavailable. Please try again in a few minutes." };
   }
@@ -823,6 +829,8 @@ async function handleCompare(request, env, deps) {
     return json(request, 502, { error: "PubMed is not responding right now. Please try again shortly." });
   }
   if (articles.length < 2) return json(request, 400, { error: "Could not retrieve abstracts for enough of the selected papers. Please try different papers." });
+  const withdrawn = articles.find((a) => a.retracted);
+  if (withdrawn) return json(request, 400, { error: `PubMed marks PMID ${withdrawn.pmid} as retracted. Please choose a different paper.` });
   let rawJson;
   try {
     rawJson = await callOpenAI(env, buildCompareMessages(articles), 3e3, deps.fetchImpl);

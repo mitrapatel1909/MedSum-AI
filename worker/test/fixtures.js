@@ -25,7 +25,7 @@ export function makeFetch({ openaiText = 'ok', openaiStatus = 200, ids = SEARCH_
     calls.push({ url: String(url), init });
     const u = String(url);
     if (u.includes('esearch.fcgi')) {
-      if (decodeURIComponent(u).includes('[pt]')) {
+      if (decodeURIComponent(u).includes('meta-analysis[pt]')) {
         // the evidence-first pass (meta-analyses / systematic reviews / RCTs)
         return strongStatus === 200 ? new Response(JSON.stringify({ esearchresult: { idlist: strongIds } }), { status: 200 }) : new Response('x', { status: strongStatus });
       }

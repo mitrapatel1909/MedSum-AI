@@ -69,6 +69,7 @@ export function parseArticles(xml) {
       journal,
       year,
       studyType: classifyStudy(pubTypes),
+      retracted: pubTypes.includes('Retracted Publication'),
       url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
     });
   }
@@ -91,6 +92,9 @@ async function getWithRetry(url, fetchImpl) {
 // Strongest designs first. A broad topic searched by plain relevance is mostly narrative reviews,
 // so we also run a second search restricted to pooled analyses and trials from the last 10 years.
 const STRONG_FILTER = '(meta-analysis[pt] OR systematic review[pt] OR randomized controlled trial[pt])';
+
+// Withdrawn studies stay on PubMed with this tag. Searches leave them out.
+const NOT_RETRACTED = 'NOT "retracted publication"[pt]';
 
 export function cleanTerm(topic) {
   // Square brackets and parentheses are PubMed field/grouping syntax; visitors do not get to use them.
@@ -122,8 +126,8 @@ export async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), a
   if (!term) return [];
   const since = now.getUTCFullYear() - 10;
   const [strong, general] = await Promise.allSettled([
-    esearch(`(${term}) AND ${STRONG_FILTER} AND ("${since}"[dp] : "3000"[dp])`, strongCount * 3, common, fetchImpl),
-    esearch(term, 10, common, fetchImpl),
+    esearch(`(${term}) AND ${STRONG_FILTER} AND ("${since}"[dp] : "3000"[dp]) ${NOT_RETRACTED}`, strongCount * 3, common, fetchImpl),
+    esearch(`(${term}) ${NOT_RETRACTED}`, 10, common, fetchImpl),
   ]);
   if (general.status === 'rejected') throw general.reason; // no baseline results: report the failure
   const strongIds = strong.status === 'fulfilled' ? strong.value : []; // the extra pass is best effort
@@ -131,7 +135,8 @@ export async function searchPubMed(topic, { fetchImpl = (...a) => fetch(...a), a
   if (!ids.length) return [];
   const fetchUrl = `${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(',')}&${common}`;
   const fres = await getWithRetry(fetchUrl, fetchImpl);
-  const articles = parseArticles(await fres.text());
+  // Checked again on the records themselves, in case the search index lags behind a retraction.
+  const articles = parseArticles(await fres.text()).filter((a) => !a.retracted);
   // Stronger evidence that is on topic goes first (in PubMed's relevance order), then the ordinary results.
   const byPmid = new Map(articles.map((a) => [a.pmid, a]));
   const top = strongIds.map((id) => byPmid.get(id)).filter((a) => a && onTopic(a, term)).slice(0, strongCount);
