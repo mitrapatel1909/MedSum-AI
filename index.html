@@ -77,10 +77,11 @@
       .ask-level { flex-basis: auto; border-left: 0; border-top: 1px solid var(--border); padding-top: var(--space-xs); }
       .ask-level select { margin-left: 0; width: 100%; }
       .ask-level label { left: var(--space-md); top: 18px; }
+      .examples { column-gap: var(--space-xs); }   /* three topics to a row on most phones */
     }
 
     /* ── The example spread: each claim shares a line with its evidence, across the fold ── */
-    .ex { --fp-num: max(1.5rem, calc(var(--spine) - 2 * var(--space-md))); grid-template-rows: repeat(4, auto) 1fr; }
+    .ex { --fp-num: max(1.5rem, calc(var(--spine) - 2 * var(--space-md))); grid-template-rows: repeat(5, auto) 1fr; }
     .ex > .translation, .ex > .original { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; padding-block: var(--space-xl) var(--space-2xl); }
     .ex > .translation { grid-column: 1; }
     .ex > .original { grid-column: 2; }
@@ -110,12 +111,13 @@
     .fp-plot::before { content: ''; position: absolute; inset-block: calc(-1 * var(--space-xs)); left: 15.8%; width: 1px; background: currentColor; }
     .fp-dia { position: absolute; top: calc(50% - 11px); left: var(--x); width: var(--w); height: 22px; background: var(--accent); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
     .lit .fp-dia { background: currentColor; }
-    .fp-foot { grid-row: 5; display: grid; grid-template-columns: var(--fp-num) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-xs) var(--space-md); margin-left: calc(-1 * var(--spine) + var(--space-md)); align-content: start; padding-right: var(--space-sm); }
+    .fp-foot { grid-row: 5 / -1; display: grid; grid-template-columns: var(--fp-num) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-xs) var(--space-md); margin-left: calc(-1 * var(--spine) + var(--space-md)); align-content: start; padding-right: var(--space-sm); }
     .fp-axis { grid-column: 3; display: flex; justify-content: space-between; gap: var(--space-xs); padding-top: var(--space-2xs); font-family: var(--font-sans); font-size: var(--text-xs); line-height: 1.3; color: var(--muted); }
     .fp-note { grid-column: 2 / -1; max-width: 34em; margin-top: var(--space-md); font-family: var(--font-sans); font-size: var(--text-sm); color: var(--muted); }
     .fp-note + .fp-note { margin-top: 0; }
-    .ex-foot { grid-area: 5 / 1; padding: var(--space-lg) var(--spine) var(--space-2xl) 0; }
-    .ex-foot > * + * { margin-top: var(--space-md); }
+    .ex-say { grid-row: 5; padding-top: var(--space-lg); }
+    .ex-say > * + * { margin-top: var(--space-md); }
+    .ex-foot { grid-area: 6 / 1; padding: var(--space-md) var(--spine) var(--space-2xl) 0; }
     .ex-levels { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); color: var(--muted); font-size: var(--text-sm); }
     .seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--radius); }
     .seg button { min-height: 42px; padding: 0 clamp(var(--space-xs), 3.6vw, var(--space-md)); white-space: nowrap; border: 0; border-radius: 5px; background: none; color: var(--ink); font-size: 1rem; transition: background-color var(--dur-micro) var(--ease); }
@@ -128,7 +130,8 @@
       .claims li { margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter); grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
       .fp-rows li { margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
       .fp-foot { margin-left: 0; padding-right: 0; }
-      /* The chart follows the numbers it draws, then the paper it comes from, then the summary text. */
+      /* The plain words come first, then the numbers, the chart that draws them and the paper it comes from. */
+      .ex-say { padding: 0 0 var(--space-lg); }
       .ex > .translation { padding-bottom: var(--space-lg); }
       .ex > .original { padding-block: 0 var(--space-xl); }
       .original .ex-head { padding: var(--space-lg) 0 0; }
@@ -146,10 +149,11 @@
     .folded .section-head { margin-bottom: 0; }
     @media (min-width: 901px) {
       .ex.folded { grid-template-columns: auto minmax(0, 1fr); }
-      .ex.folded > .translation { grid-column: 1 / -1; }
-      .folded .ex-head { padding-bottom: var(--space-xl); }
+      .ex.folded > .translation { grid-column: 1 / -1; display: grid; grid-template: none / minmax(0, 54fr) minmax(0, 46fr); }
+      .folded .ex-head { padding: 0 var(--spine) var(--space-xl) 0; }
+      .folded .ex-say { grid-area: 1 / 2; padding: 0 0 var(--space-xl) var(--spine); }
       .folded .ex-q { font-size: var(--text-section); }
-      .folded .claims { display: grid; grid-template: none / repeat(3, minmax(0, 1fr)); gap: 0 var(--space-2xl); }
+      .folded .claims { grid-column: 1 / -1; display: grid; grid-template: none / repeat(3, minmax(0, 1fr)); gap: 0 var(--space-2xl); }
       .folded .claims li { display: block; min-height: 0; margin: 0; padding: var(--space-md) 0 0; border-bottom: 0; }
       .folded .claims b { display: block; margin-bottom: var(--space-xs); font-size: 4rem; }
     }
@@ -391,99 +395,15 @@
     </div>
     <div class="examples" role="group" aria-label="Popular topics">
       <button type="button" class="pill" onclick="setTopic('Alzheimer disease')">Alzheimer’s</button>
-      <button type="button" class="pill" onclick="setTopic('mRNA vaccines')">mRNA vaccines</button>
       <button type="button" class="pill" onclick="setTopic('obesity GLP-1 drugs')">GLP-1 drugs</button>
-      <button type="button" class="more-topics-btn" id="browseTopicsBtn" aria-expanded="false" aria-controls="topicsDropdown" onclick="toggleTopicsDropdown()">Browse by category</button>
+      <button type="button" class="pill" onclick="setTopic('CRISPR gene therapy')">CRISPR</button>
+      <button type="button" class="pill" onclick="setTopic('mRNA vaccines')">mRNA vaccines</button>
+      <button type="button" class="pill" onclick="setTopic('long COVID')">Long COVID</button>
+      <button type="button" class="pill" onclick="setTopic('antibiotic resistance')">Antibiotic resistance</button>
+      <button type="button" class="more-topics-btn" id="browseTopicsBtn" aria-expanded="false" aria-controls="topicsDropdown" onclick="toggleTopicsDropdown()">Browse all topics</button>
     </div>
-    <div class="topic-browser" id="topicsDropdown">
-    <div class="cat-tabs" role="group" aria-label="Topic categories">
-          <button type="button" class="pill cat-tab active" aria-pressed="true" aria-controls="topicGroup0" onclick="showTopicGroup(this)">Neurology</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup1" onclick="showTopicGroup(this)">Cardiology</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup2" onclick="showTopicGroup(this)">Oncology</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup3" onclick="showTopicGroup(this)">Infectious disease</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup4" onclick="showTopicGroup(this)">Mental health</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup5" onclick="showTopicGroup(this)">Aging and longevity</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup6" onclick="showTopicGroup(this)">Endocrinology</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup7" onclick="showTopicGroup(this)">Women’s and reproductive health</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup8" onclick="showTopicGroup(this)">Pediatrics</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup9" onclick="showTopicGroup(this)">Nutrition and lifestyle</button>
-          <button type="button" class="pill cat-tab" aria-pressed="false" aria-controls="topicGroup10" onclick="showTopicGroup(this)">Immunology and autoimmune</button>
-        </div>
-        <div class="topic-group active" id="topicGroup0" role="group" aria-label="Neurology topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('Parkinson disease')">Parkinson’s</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('multiple sclerosis')">Multiple sclerosis</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('epilepsy treatment')">Epilepsy</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('migraine prevention')">Migraine</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('stroke recovery')">Stroke recovery</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('ALS treatment')">ALS</button>
-          </div>
-        <div class="topic-group" id="topicGroup1" role="group" aria-label="Cardiology topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('atrial fibrillation')">Atrial fibrillation</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('hypertension treatment')">Hypertension</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('heart failure')">Heart failure</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('cholesterol statins')">Cholesterol</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('coronary artery disease')">Coronary artery disease</button>
-          </div>
-        <div class="topic-group" id="topicGroup2" role="group" aria-label="Oncology topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('lung cancer immunotherapy')">Lung cancer</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('breast cancer treatment')">Breast cancer</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('CRISPR gene therapy')">CRISPR</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('colorectal cancer screening')">Colorectal cancer</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('prostate cancer treatment')">Prostate cancer</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('CAR T-cell therapy')">CAR T-cell therapy</button>
-          </div>
-        <div class="topic-group" id="topicGroup3" role="group" aria-label="Infectious Disease topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('COVID-19 long COVID')">Long COVID</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('antibiotic resistance')">Antibiotic resistance</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('HIV treatment')">HIV</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('tuberculosis treatment')">Tuberculosis</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('influenza vaccine')">Influenza vaccine</button>
-          </div>
-        <div class="topic-group" id="topicGroup4" role="group" aria-label="Mental Health topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('depression treatment')">Depression</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('anxiety disorder')">Anxiety</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('ADHD medication')">ADHD</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('ketamine therapy')">Ketamine therapy</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('PTSD treatment')">PTSD</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('bipolar disorder')">Bipolar disorder</button>
-          </div>
-        <div class="topic-group" id="topicGroup5" role="group" aria-label="Aging and Longevity topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('aging longevity senescence')">Longevity</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('dementia prevention')">Dementia</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('osteoporosis treatment')">Osteoporosis</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('sarcopenia muscle aging')">Sarcopenia</button>
-          </div>
-        <div class="topic-group" id="topicGroup6" role="group" aria-label="Endocrinology topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('type 1 diabetes')">Type 1 diabetes</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('thyroid disorders')">Thyroid disorders</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('obesity GLP-1 drugs')">GLP-1 drugs</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('PCOS treatment')">PCOS</button>
-          </div>
-        <div class="topic-group" id="topicGroup7" role="group" aria-label="Women's and Reproductive Health topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('pregnancy complications')">Pregnancy complications</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('endometriosis treatment')">Endometriosis</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('menopause hormone therapy')">Menopause</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('fertility IVF')">Fertility and IVF</button>
-          </div>
-        <div class="topic-group" id="topicGroup8" role="group" aria-label="Pediatrics topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('childhood asthma')">Childhood asthma</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('autism spectrum disorder')">Autism</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('pediatric vaccines')">Pediatric vaccines</button>
-          </div>
-        <div class="topic-group" id="topicGroup9" role="group" aria-label="Nutrition and Lifestyle topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('gut microbiome health')">Gut microbiome</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('intermittent fasting')">Intermittent fasting</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('sleep deprivation health effects')">Sleep and health</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('exercise cardiovascular health')">Exercise and heart health</button>
-          </div>
-        <div class="topic-group" id="topicGroup10" role="group" aria-label="Immunology and Autoimmune topics">
-            <button type="button" class="pill" onclick="setTopicFromDropdown('rheumatoid arthritis treatment')">Rheumatoid arthritis</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('lupus treatment')">Lupus</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('psoriasis biologics')">Psoriasis</button>
-            <button type="button" class="pill" onclick="setTopicFromDropdown('allergy immunotherapy')">Allergy immunotherapy</button>
-          </div>
-    </div>
-    <p class="cover-note">Free, no account needed.<span id="statSearchesItem" style="display:none"> <span id="statSearches"></span> summaries written so far.</span></p>
+    <div class="topic-browser" id="topicsDropdown"></div>
+    <p class="cover-note">Free, no account needed.<span id="statSearches"></span></p>
   </section>
 
   <section class="loading facing" id="loading" role="status" aria-live="polite">
@@ -558,6 +478,17 @@
         <p class="ex-meta">Example summary</p>
         <p class="ex-answer">Yes. Added to chemotherapy, it beat chemotherapy alone.</p>
       </div>
+      <div class="ex-say">
+        <div class="ex-levels">
+          <span id="exLevelLabel">Written for</span>
+          <div class="seg" role="group" aria-labelledby="exLevelLabel">
+            <button type="button" data-level="high_school" aria-pressed="true">High school</button>
+            <button type="button" data-level="undergrad" aria-pressed="false">College</button>
+            <button type="button" data-level="premed" aria-pressed="false">Pre-med</button>
+          </div>
+        </div>
+        <p class="num" id="exWords">Some people with lung cancer got immunotherapy (a drug that helps the immune system attack cancer) plus chemo before surgery. Others got chemo alone. The group that got both died at a lower rate, and more of them had no living cancer left in what surgeons removed.</p>
+      </div>
       <ol class="claims">
         <li data-src="1" class="lit"><b>35%</b><span>lower risk of death</span><span class="cite" title="Line 1 on the facing page">1</span></li>
         <li data-src="2"><b>41%</b><span>lower risk of setbacks, such as the cancer returning, or death</span><span class="cite" title="Line 2 on the facing page">2</span></li>
@@ -583,17 +514,6 @@
       </div>
     </div>
     <div class="ex-foot">
-      <div class="ex-levels">
-        <span id="exLevelLabel">Written for</span>
-        <div class="seg" role="group" aria-labelledby="exLevelLabel">
-          <button type="button" data-level="high_school" aria-pressed="false">High school</button>
-          <button type="button" data-level="undergrad" aria-pressed="true">College</button>
-          <button type="button" data-level="premed" aria-pressed="false">Pre-med</button>
-        </div>
-      </div>
-      <p data-level-text="high_school" hidden>Some people with lung cancer got immunotherapy (a drug that helps the immune system attack cancer) plus chemo before surgery. Others got chemo alone. The group that got both died at a lower rate, and more of them had no living cancer left in what surgeons removed.</p>
-      <p data-level-text="undergrad">In non-small cell lung cancer, adding immunotherapy to chemotherapy before surgery (neoadjuvant treatment) improved survival. It also made a complete pathological response, meaning no viable tumor in the removed tissue, far more common.</p>
-      <p data-level-text="premed" class="num" hidden>Neoadjuvant chemoimmunotherapy vs chemotherapy in resectable NSCLC: OS HR 0.65 (95% CI 0.54–0.79), EFS HR 0.59 (0.52–0.67), MPR RR 3.42 (2.83–4.15), pCR RR 5.52 (4.25–7.15). EFS benefit held with PD-L1 below 1% (HR 0.74, 0.62–0.89).</p>
       <div class="ex-go">
         <button type="button" class="btn btn-secondary" onclick="setTopic('cancer immunotherapy'); focusSearch()">Try cancer immunotherapy</button>
         <p>Your summaries are written by AI from several studies.</p>
@@ -667,7 +587,7 @@
       <!-- topics:end -->
     </ul>
     <div class="index-go">
-      <a class="btn task-card" href="/topics/">Browse all topics</a>
+      <a class="btn task-card" href="/topics/">See all ready-to-read topics</a>
     </div>
   </section>
 
@@ -945,15 +865,12 @@
     return d.innerHTML.replace(/\[([^\]]+)\]\((https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/?)\)/g, '<a href="$2">$1</a>');
   }
 
-  // The public summary counter only appears once it is large enough to be meaningful.
+  // The public summary counter only appears once it is large enough to be meaningful. The sentence is written here with its number, so the page never holds one without it.
   const STATS_MIN_PUBLIC = 1000;
   function showSearchCount(n) {
     if (typeof n !== 'number' || n < STATS_MIN_PUBLIC) return;
     const label = (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-    const num = document.getElementById('statSearches');
-    const item = document.getElementById('statSearchesItem');
-    if (num) num.textContent = label;
-    if (item) item.style.display = '';
+    document.getElementById('statSearches').textContent = ` ${label} summaries written so far.`;
   }
 
   async function loadStats() {
@@ -1412,12 +1329,34 @@
  
   loadStats();
  
-  // ── DROPDOWN ──────────────────────────────────────────────────
+  // ── ALL TOPICS ────────────────────────────────────────────────
+  // Each topic is [name, the words that go in the box]. The list is built on the first click, so nobody meets 53 topics before asking for them.
+  const TOPICS = {
+    'Neurology': [['Alzheimer’s', 'Alzheimer disease'], ['Parkinson’s', 'Parkinson disease'], ['Multiple sclerosis', 'multiple sclerosis'], ['Epilepsy', 'epilepsy treatment'], ['Migraine', 'migraine prevention'], ['Stroke recovery', 'stroke recovery'], ['ALS', 'ALS treatment']],
+    'Cardiology': [['Atrial fibrillation', 'atrial fibrillation'], ['Hypertension', 'hypertension treatment'], ['Heart failure', 'heart failure'], ['Cholesterol', 'cholesterol statins'], ['Coronary artery disease', 'coronary artery disease']],
+    'Oncology': [['Lung cancer', 'lung cancer immunotherapy'], ['Breast cancer', 'breast cancer treatment'], ['CRISPR', 'CRISPR gene therapy'], ['Colorectal cancer', 'colorectal cancer screening'], ['Prostate cancer', 'prostate cancer treatment'], ['CAR T-cell therapy', 'CAR T-cell therapy']],
+    'Infectious disease': [['mRNA vaccines', 'mRNA vaccines'], ['Long COVID', 'long COVID'], ['Antibiotic resistance', 'antibiotic resistance'], ['HIV', 'HIV treatment'], ['Tuberculosis', 'tuberculosis treatment'], ['Influenza vaccine', 'influenza vaccine']],
+    'Mental health': [['Depression', 'depression treatment'], ['Anxiety', 'anxiety disorder'], ['ADHD', 'ADHD medication'], ['Ketamine therapy', 'ketamine therapy'], ['PTSD', 'PTSD treatment'], ['Bipolar disorder', 'bipolar disorder']],
+    'Aging and longevity': [['Longevity', 'aging longevity senescence'], ['Dementia', 'dementia prevention'], ['Osteoporosis', 'osteoporosis treatment'], ['Sarcopenia', 'sarcopenia muscle aging']],
+    'Endocrinology': [['Type 1 diabetes', 'type 1 diabetes'], ['Thyroid disorders', 'thyroid disorders'], ['GLP-1 drugs', 'obesity GLP-1 drugs'], ['PCOS', 'PCOS treatment']],
+    'Women’s and reproductive health': [['Pregnancy complications', 'pregnancy complications'], ['Endometriosis', 'endometriosis treatment'], ['Menopause', 'menopause hormone therapy'], ['Fertility and IVF', 'fertility IVF']],
+    'Pediatrics': [['Childhood asthma', 'childhood asthma'], ['Autism', 'autism spectrum disorder'], ['Pediatric vaccines', 'pediatric vaccines']],
+    'Nutrition and lifestyle': [['Gut microbiome', 'gut microbiome health'], ['Intermittent fasting', 'intermittent fasting'], ['Sleep and health', 'sleep deprivation health effects'], ['Exercise and heart health', 'exercise cardiovascular health']],
+    'Immunology and autoimmune': [['Rheumatoid arthritis', 'rheumatoid arthritis treatment'], ['Lupus', 'lupus treatment'], ['Psoriasis', 'psoriasis biologics'], ['Allergy immunotherapy', 'allergy immunotherapy']]
+  };
+  function fillTopicBrowser(box) {
+    const names = Object.keys(TOPICS);
+    box.innerHTML = '<div class="cat-tabs" role="group" aria-label="Topic categories">' +
+      names.map((name, i) => `<button type="button" class="pill cat-tab" aria-controls="topicGroup${i}" onclick="showTopicGroup(this)">${name}</button>`).join('') + '</div>' +
+      names.map((name, i) => `<div class="topic-group" id="topicGroup${i}" role="group" aria-label="${name} topics">` +
+        TOPICS[name].map(([label, words]) => `<button type="button" class="pill" onclick="setTopicFromDropdown('${words}')">${label}</button>`).join('') + '</div>').join('');
+    showTopicGroup(box.querySelector('.cat-tab'));
+  }
   function toggleTopicsDropdown() {
-    const open = document.getElementById('topicsDropdown').classList.toggle('open');
-    const btn = document.getElementById('browseTopicsBtn');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.textContent = open ? 'Hide categories' : 'Browse by category';
+    const box = document.getElementById('topicsDropdown');
+    if (!box.firstChild) fillTopicBrowser(box);
+    const open = box.classList.toggle('open');
+    document.getElementById('browseTopicsBtn').setAttribute('aria-expanded', String(open));
   }
   function setTopicFromDropdown(topic) {
     if (document.getElementById('topicsDropdown').classList.contains('open')) toggleTopicsDropdown();
@@ -1441,13 +1380,19 @@
   (function () {
     const sel = document.getElementById('levelSelect');
     try { const saved = localStorage.getItem('msai_level'); if (saved && sel.querySelector('option[value="' + saved + '"]')) sel.value = saved; } catch (e) {}
+    // The example starts at high school for everyone, whatever level was saved, and follows any level picked on this visit.
+    const words = document.getElementById('exWords');
+    const EXAMPLE = {
+      high_school: words.textContent,
+      undergrad: 'In non-small cell lung cancer, adding immunotherapy to chemotherapy before surgery (neoadjuvant treatment) improved survival. It also made a complete pathological response, meaning no viable tumor in the removed tissue, far more common.',
+      premed: 'Neoadjuvant chemoimmunotherapy vs chemotherapy in resectable NSCLC: OS HR 0.65 (95% CI 0.54–0.79), EFS HR 0.59 (0.52–0.67), MPR RR 3.42 (2.83–4.15), pCR RR 5.52 (4.25–7.15). EFS benefit held with PD-L1 below 1% (HR 0.74, 0.62–0.89).'
+    };
     const showExample = () => {
-      document.querySelectorAll('[data-level-text]').forEach(p => { p.hidden = p.dataset.levelText !== sel.value; });
+      words.textContent = EXAMPLE[sel.value];
       document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === sel.value)));
     };
     sel.addEventListener('change', () => { showExample(); try { localStorage.setItem('msai_level', sel.value); } catch (e) {} });
     document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { sel.value = b.dataset.level; sel.dispatchEvent(new Event('change')); }));
-    showExample();
   })();
   let currentSummary = '';
  
